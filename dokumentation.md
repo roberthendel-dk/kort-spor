@@ -12,13 +12,13 @@ Projektet gemmes automatisk i browseren. Der er kun ét ad gangen, så gem det s
 ## Valg af kode
 | Valg | CMS-prøve 1. januar 2027 |
 |---|---|
-| Klik mellem stop | Næste og markører virkede, men ikke den sorte bjælke med numre. Bjælken er bygget om i 0.2 og skal prøves igen |
-| Fold stop ud | Virker |
+| Klik mellem stop | Knapperne manglede på siden. Rettet i 0.2.1 og skal prøves igen |
+| Fold stop ud | Virker, også i 0.2 |
 | Lodret fortælling (statisk) | Virker |
-| Iframe med alt i koden | Virkede, men med tom plads i bunden. Højden måles nu ud fra indholdet og skal prøves igen |
+| Iframe med alt i koden | Virker i 0.2, hvor højden måles ud fra indholdet |
 | Iframe med link | Siden fandtes ikke på GitHub Pages. Derfor siger prøven intet om CMS'et |
 
-Den sorte bjælke virkede i iframen og i både Chromium og WebKit. Den præcise årsag i CMS'et er ikke fundet. Numrene ligger nu inde i hvert stop og bruger samme opbygning som Næste-knappen.
+**Fundet og rettet i 0.2.1:** Den sorte bjælke, Start turen, Næste og markørernes klikfelter manglede i CMS'et. De brugte attributten `hidden`. Avisens side tvinger efter alt at dømme `hidden` skjult med `!important` i et `@layer`, som Tailwind gør, og det slår al anden CSS. Fejlen er genskabt med den regel og den indsatte kode. Koden bruger nu `style="display:none"`, som fortællingens egen CSS kan ophæve. En fast test dækker det.
 
 ## Kortdata
 Kortdata, søgning og adresser kommer fra Kort-værksted (`maptool`): OpenStreetMap via Geofabrik fra 27.12.2026, ODbL 1.0. Nabolande er fra Natural Earth. Filerne ligger i `data`. Ved opdatering kopieres felterne `kortdata`, `minidata` og `adresser` fra `maptool/index.html`.

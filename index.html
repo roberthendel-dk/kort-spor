@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pht1SjW6QqKRUPV4RtkYWntmtmvn/FKiAiZafOImg5s='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oVpJlrfiLSKsQsokBsSoM7E+bqOXEumGit5wGHLg7yo='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#231f20">
@@ -261,7 +261,8 @@ const tidTekst=(d,t)=>[datoTekst(d),t?'kl. '+t.replace(':','.'):''].filter(Boole
 function css(p,P,metode,iframe,n){let r='#'+p,lav=(f,s)=>Array.from({length:n+1},(_,i)=>f(i)).join(','),b=P.form==='b',maks=b?760:1000;
 return`${r}{all:revert;display:block;position:relative;container-type:inline-size;box-sizing:border-box;max-width:${iframe?'none':maks+'px'};margin:${iframe?0:'24px auto'};background:#f7efe3;color:#231f20;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;text-align:left;${iframe?'border:0;min-height:100vh;display:flex;flex-direction:column':'border:1px solid #dcd4c8;border-radius:9px'};overflow:hidden}
 ${r} *:not(svg,svg *){all:revert;box-sizing:border-box;font-family:inherit}
-${r} [hidden]{display:none!important}
+${r} *:not(svg,svg *)::before,${r} *:not(svg,svg *)::after{content:none}
+${r} li::marker{color:inherit;font-weight:inherit}
 ${r} svg{display:block!important;width:100%!important;height:auto!important;max-width:none!important;margin:0!important}
 ${metode==='klik'?`${r} .${p}r{display:block!important;position:absolute;left:0;top:0;width:1px;height:100%;margin:0;opacity:0;pointer-events:none;appearance:none}
 ${r} .${p}r~* .${p}n{display:flex!important;flex-wrap:wrap;gap:6px;padding:10px;background:#231f20}
@@ -308,6 +309,8 @@ ${b?'':`@container (min-width:640px){${r} .${p}j{display:grid;grid-template-colu
 @container (max-width:480px){${r} .${p}m{transform:scale(1.5)}${r} text.${p}y{font-size:50px}${r} text.${p}q{font-size:44px}${r} text.${p}z{display:none}}`.replace(/\n/g,'')}
 
 /* ---------- Fortællingen. Metode: klik, fold eller statisk ---------- */
+/* Skjuler knapper, hvis CMS'et fjerner CSS-blokken. Attributten hidden kan ikke bruges: sider med Tailwind tvinger den skjult med !important i et @layer, og det slår al anden CSS */
+const SK='style="display:none"';
 const nytPræfiks=()=>'ks'+Array.from(crypto.getRandomValues(new Uint8Array(4)),b=>(b%36).toString(36)).join('');
 function fortælling(P,{metode,iframe=false,p=nytPræfiks()}){let S=P.stop.filter(s=>!s.skjult),n=S.length,h=FORM[P.form].h,stat=metode==='statisk';
 let F="float:none;font-style:normal;text-transform:none;letter-spacing:normal;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#231f20;",STIL={o:'margin:0 0 4px;font-size:14px;line-height:1.5;font-weight:600;color:#5f5852',t:'margin:0 0 10px;font-size:26px;line-height:1.2;font-weight:700',x:'margin:0 0 12px;font-size:17px;line-height:1.55',w:'margin:0 0 12px;font-size:19px;line-height:1.45',l:'margin:0 0 12px;padding-left:24px;font-size:17px;line-height:1.55',s:'margin:0 0 10px;font-size:13px;line-height:1.5;color:#5f5852',v:'display:block;margin:0 0 14px;padding:2px 0 2px 14px;border:0;border-left:4px solid '+ACC+';font-size:19px;line-height:1.45',e:'display:block;margin:0 0 12px;padding:12px 14px 2px;background:#fff;border:1px solid #dcd4c8;border-radius:7px'};
@@ -317,7 +320,7 @@ let navnAf=s=>s.sted||s.rubrik||'Uden navn';
 let harLinje=P.kort.linje&&S.filter(harSted).length>1,kred='<a href="https://www.openstreetmap.org/copyright">'+KILDE+'</a>'+(harLinje?'. '+NOTE:'');
 let kortDel=i=>{let u,navn;if(i<0){if(!S.some(harSted))return'';u=oversigtUdsnit(P,h);navn='Kort over alle stop: '+S.map((s,j)=>j+1+'. '+navnAf(s)).join(', ')}else{if(!harSted(S[i]))return'';u=udsnit(S[i]);navn='Kort over stop '+(i+1)+': '+navnAf(S[i])}
 let k=kortSVG(P,u,i<0?null:i,p,navn,h);if(stat)return k.svg.replace('display:block;width:100%;height:auto','display:block!important;width:100%!important;height:auto!important;max-width:none!important;float:none')+'<p style="'+F+'margin:0;padding:5px 12px;font-size:12px;line-height:1.5;color:#5f5852">'+kred+'</p>';
-let hit=metode==='klik'?k.pkt.filter(q=>q.i!==i&&q.x>0&&q.x<100&&q.y>0&&q.y<100).map(q=>'<label hidden for="'+p+'-r'+(q.i+1)+'" class="'+p+'h" style="left:'+q.x.toFixed(1)+'%;top:'+q.y.toFixed(1)+'%" title="'+esc(navnAf(S[q.i]))+'">'+(q.i+1)+'</label>').join(''):'';
+let hit=metode==='klik'?k.pkt.filter(q=>q.i!==i&&q.x>0&&q.x<100&&q.y>0&&q.y<100).map(q=>'<label for="'+p+'-r'+(q.i+1)+'" class="'+p+'h" style="display:none;left:'+q.x.toFixed(1)+'%;top:'+q.y.toFixed(1)+'%" title="'+esc(navnAf(S[q.i]))+'">'+(q.i+1)+'</label>').join(''):'';
 return'<div class="'+p+'u"><div class="'+p+'k">'+k.svg+hit+'</div><small class="'+p+'c">'+kred+'</small></div>'};
 let intro=()=>(P.over?el('p','o',esc(P.over)):'')+(P.titel?el('h2','t',esc(P.titel)):'')+(P.manchet?el('p',stat?'w':'xw',linjeTekst(P.manchet)):'')+tekst(P.tekst)+(!stat&&n?'<ol class="'+p+'l">'+S.map(s=>'<li>'+esc(navnAf(s))+'</li>').join('')+'</ol>':'')+lille([P.forfatter?'Af '+esc(P.forfatter):'',datoTekst(P.dato)].filter(Boolean).join(', '))+lille(P.kilde?'Kilde: '+linjeTekst(P.kilde):'');
 let stop=(s,i)=>{let tid=tidTekst(s.dato,s.tid),l=godtLink(s.link||'');return el('p','o',metode==='fold'?'Stop '+(i+1)+' af '+n:'Stop '+(i+1)+' af '+n+(s.sted?': '+esc(s.sted):''))+lille([tid,esc(s.adresse)].filter(Boolean).join(' · '))+(s.over?el('p','o',esc(s.over)):'')+(s.rubrik?el('h3','t',esc(s.rubrik)):'')+tekst(s.tekst)+(s.citat?el('blockquote','v','»'+linjeTekst(s.citat)+'«'+(s.citatperson?'<cite'+(stat?' style="display:block;font-size:14px;font-style:normal;color:#5f5852"':'')+'>'+esc(s.citatperson)+'</cite>':'')):'')+(s.fakta?el('div','e',(stat?'<strong style="'+F+'display:block;font-size:16px;margin:0 0 6px">Fakta</strong>':el('p','o','Fakta'))+tekst(s.fakta)):'')+(l?el('p','x','<a href="'+esc(l)+'">'+esc(s.linktekst||new URL(l).hostname||l)+'</a>'):'')+lille(s.kilde?'Kilde: '+linjeTekst(s.kilde):'')};
@@ -326,9 +329,9 @@ if(stat){let B=x=>x?'<div style="display:block;float:none;border:0;margin:0;padd
 return'<section '+mærke+' style="display:block;padding:0;max-width:'+(iframe?'none':'700px')+';margin:'+(iframe?0:'24px auto')+';background:#f7efe3;'+(iframe?'border:0':'border:1px solid #dcd4c8;border-radius:9px')+';overflow:hidden">'+B(intro())+kortDel(-1)+S.map((s,i)=>'<div style="display:block;float:none;margin:0;padding:0;border:0;border-top:1px solid #dcd4c8">'+kortDel(i)+B(stop(s,i)+(i===n-1?slut:''))+'</div>').join('')+'</section>'}
 let stil='<style>'+css(p,P,metode,iframe,n)+'</style>',hoved='<section id="'+p+'" '+mærke+'>'+stil;
 if(metode==='fold')return hoved+'<div class="'+p+'p"><div class="'+p+'j">'+kortDel(-1)+'<div class="'+p+'b">'+intro()+'</div></div></div>'+S.map((s,i)=>'<details class="'+p+'d" name="'+p+'-d"'+(i?'':' open')+'><summary><span class="'+p+'i">'+(i+1)+'</span> '+esc(navnAf(s))+'</summary><div class="'+p+'p"><div class="'+p+'j">'+kortDel(i)+'<div class="'+p+'b">'+stop(s,i)+(i===n-1?slut:'')+'</div></div></div></details>').join('')+'</section>';
-let til=(i,t,k='')=>'<label for="'+p+'-r'+i+'"'+(k?' class="'+p+k+'"':'')+'>'+t+'</label>',numre=a=>'<div hidden class="'+p+'n">'+Array.from({length:n+1},(_,i)=>til(i,i||'Oversigt',i===a?'a':'')).join('')+'</div>';
-let panel=(i,kort,ind,nav)=>'<div class="'+p+'p '+p+'p'+i+'">'+(n?numre(i):'')+'<div class="'+p+'j">'+kort+'<div class="'+p+'b">'+ind+(nav?'<div hidden class="'+p+'g">'+nav+'</div>':'')+'</div></div></div>';
-return hoved+Array.from({length:n+1},(_,i)=>'<input hidden type="radio" name="'+p+'-v" id="'+p+'-r'+i+'" class="'+p+'r" aria-label="'+(i?'Stop '+i+': '+esc(navnAf(S[i-1])):'Oversigt')+'"'+(i?'':' checked')+'>').join('')+'<div class="'+p+'ps">'+panel(0,kortDel(-1),intro(),n?til(1,'Start turen','f'):'')+S.map((s,i)=>panel(i+1,kortDel(i),stop(s,i)+(i===n-1?slut:''),til(i,i?'Forrige':'Oversigt')+til((i+2)%(n+1),i===n-1?'Til oversigten':'Næste','f'))).join('')+'</div></section>'}
+let til=(i,t,k='')=>'<label for="'+p+'-r'+i+'"'+(k?' class="'+p+k+'"':'')+'>'+t+'</label>',numre=a=>'<div '+SK+' class="'+p+'n">'+Array.from({length:n+1},(_,i)=>til(i,i||'Oversigt',i===a?'a':'')).join('')+'</div>';
+let panel=(i,kort,ind,nav)=>'<div class="'+p+'p '+p+'p'+i+'">'+(n?numre(i):'')+'<div class="'+p+'j">'+kort+'<div class="'+p+'b">'+ind+(nav?'<div '+SK+' class="'+p+'g">'+nav+'</div>':'')+'</div></div></div>';
+return hoved+Array.from({length:n+1},(_,i)=>'<input '+SK+' type="radio" name="'+p+'-v" id="'+p+'-r'+i+'" class="'+p+'r" aria-label="'+(i?'Stop '+i+': '+esc(navnAf(S[i-1])):'Oversigt')+'"'+(i?'':' checked')+'>').join('')+'<div class="'+p+'ps">'+panel(0,kortDel(-1),intro(),n?til(1,'Start turen','f'):'')+S.map((s,i)=>panel(i+1,kortDel(i),stop(s,i)+(i===n-1?slut:''),til(i,i?'Forrige':'Oversigt')+til((i+2)%(n+1),i===n-1?'Til oversigten':'Næste','f'))).join('')+'</div></section>'}
 const helSide=(t,k,ramme)=>'<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(t||'Geografisk fortælling')+'</title>'+(ramme?'<base target="_blank">':'')+'</head><body style="margin:0;background:#f7efe3">'+k+'</body></html>';
 const iframeKode=(t,side,h)=>'<iframe title="'+esc(t||'Geografisk fortælling')+'" width="100%" height="'+h.smal+'" loading="lazy" style="display:block;width:100%;height:'+h.smal+'px;height:clamp('+Math.min(h.bred,h.smal)+'px,(700px - 100vw)*999,'+Math.max(h.bred,h.smal)+'px);border:0" sandbox="allow-popups allow-popups-to-escape-sandbox" srcdoc="'+esc(side)+'"></iframe>';
 
@@ -362,7 +365,7 @@ let P=nytProjekt(),K=P.kort;for(let k of['over','titel','manchet','tekst','forfa
 P.stop=o.stop.slice(0,60).map(x=>{let s=nytStop();for(let k in s)if(typeof s[k]==='string'&&k!=='id'||typeof s[k]==='boolean')s[k]=T(x?.[k],s[k]);s.lat=tal(x?.lat);s.lon=tal(x?.lon);if(s.lat===null||s.lon===null||Math.abs(s.lat)>90||Math.abs(s.lon)>180)s.lat=s.lon=null;s.bredde=clamp(tal(x?.bredde)||3600,300,400000);s.midte=pkt(x?.midte);return s});return P}
 
 /* KORTSPOR: brugerfladen */
-const VERSION='0.2',$=i=>document.getElementById(i);
+const VERSION='0.2.1',$=i=>document.getElementById(i);
 let P=demoProjekt(),idx=-1,fane='fort',hist=[],pos=-1,V={x:0,y:0,u:20},placer=false,bredde='700',udenCss=false;
 const S=()=>P.stop[idx]||null,synlige=()=>P.stop.filter(s=>!s.skjult),nrAf=s=>s.skjult?'–':synlige().indexOf(s)+1,navn=s=>s.sted||s.rubrik||'Nyt stop';
 function besked(t,knap,gør){let m=$('msg');m.hidden=!t;if(!t)return;m.firstChild.textContent=t;let b=m.lastChild;b.textContent=knap||'OK';b.onclick=()=>{m.hidden=true;gør?.()}}
