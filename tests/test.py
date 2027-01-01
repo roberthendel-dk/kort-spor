@@ -7,7 +7,7 @@ R=Path(__file__).resolve().parent.parent; EX=R/"eksempler"; SK=Path(sys.argv[1] 
 fejl=[]; n=0
 def ok(b,t,x=""):
     global n; n+=1
-    if not b: fejl.append(t); print("FEJL",t,str(x)[:300])
+    if not b: fejl.append(t); print("FEJL",t,str(x)[:1500])
 OND="*{margin:3px;padding:2px;letter-spacing:1px} p,label,a,h2,h3,small{color:red;font:italic 30px serif;text-transform:uppercase;float:left} label,input{display:inline-block;width:100%} div{display:flex;border:2px solid blue} svg{width:20px;height:20px;max-width:30px} section{background:lime;padding:50px}"
 side=lambda k,w=700,c="":f'<!doctype html><html lang=da><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><style>body{{margin:0 auto;max-width:{w}px}}{c}</style><div style="height:600px">Før</div>{k}<div style="height:900px">Efter</div>'
 with sync_playwright() as pw:
@@ -22,7 +22,7 @@ with sync_playwright() as pw:
     afv=g.evaluate("P.stop.map((s,i)=>{let u=udsnit(s),k=kortSVG(P,u,i,'q','',1000),p=k.pkt.find(q=>q.i===i),[x,y]=xy(s);return Math.hypot(u.x-u.b/2+p.x/100*u.b-x,u.y+500/1280*u.b-p.y/100*1000/1280*u.b-y)})"); ok(max(afv)<.1,"aktiv markør ligger rigtigt i alle udsnit",afv)
     ok(g.evaluate("(()=>{let b=1e9,[x,y]=xy(P.stop[4]);D.kl.forEach((k,i)=>{if(k<9){let[d]=afstand(i,x,y,b);if(d<b)b=d}});return b})()")<15,"Græshoppebroen ligger på vejen over broen")
     # nyt stop med søgning på adresse
-    q("#introknap").click(); q("#tilfoej").click(); ok(q("#placer").get_attribute("aria-pressed")=="true" and "Mangler sted" in q("#stopliste").inner_text(),"nyt stop uden sted markeres")
+    q("#introknap").click(); q("#tilfoej").click(); v(); ok(q("#placer").get_attribute("aria-pressed")=="true" and "Mangler sted" in q("#stopliste").inner_text(),"nyt stop uden sted markeres")
     q("#find").fill("Algade 12 Vordingborg"); v(); ok("Algade 12" in q("#hits li").first.inner_text(),"adressesøgning",q("#hits").inner_text()); g.keyboard.press("Enter"); v()
     s=P()["stop"][6]; ok(s["sted"]=="Algade 12" and "Vordingborg" in s["adresse"] and 54.9<s["lat"]<55.1,"adresse placerer stoppet",s)
     for t,f in(("praesto","Præstø"),("Enø Kystvej","Enø Kystvej"),("55.2253, 11.7558","55.22530"),("https://www.google.com/maps/place/x/@55.2,11.7,15z/data=!3d55.2253!4d11.7558","55.22530"),("56.15, 10.21","56.15000"),("findesikke xyz","Ingen by")):
@@ -31,7 +31,7 @@ with sync_playwright() as pw:
     # felter, formatering og løbende lagring
     q("#f-rubrik").fill("Ny rubrik <b>&"); q("#f-tekst").fill("Første afsnit"); q("#f-tekst").select_text(); q(".fm[data-for=f-tekst] [data-f='**']").click(); ok(q("#f-tekst").input_value()=="**Første afsnit**","fed"); q(".fm[data-for=f-tekst] [data-f='**']").click(); ok(q("#f-tekst").input_value()=="Første afsnit","fed fra igen")
     q(".fm[data-for=f-tekst] [data-f='p']").click(); ok(q("#f-tekst").input_value().startswith("- "),"punkter"); q("#f-tekst").fill("Se her"); q("#f-tekst").select_text(); q(".fm[data-for=f-tekst] [data-f='l']").click(); ok("[Se her](https://)"==q("#f-tekst").input_value(),"link"); q("#f-tekst").select_text(); q("#f-tekst").fill("kursiv"); q("#f-tekst").select_text(); q(".fm[data-for=f-tekst] [data-f='*']").click(); ok(q("#f-tekst").input_value()=="*kursiv*","kursiv")
-    q("#f-dato").fill("2026-12-31"); q("#f-tid").fill("14:30"); q("#felter summary").click(); q("#f-link").fill("javascript:alert(1)"); q("#f-linktekst").click(); ok("ugyldigt" in q("#felter").inner_text(),"ugyldigt link afvises"); q("#f-citat").fill("Et citat"); q("#f-citatperson").fill("En person"); q("#f-fakta").fill("Fakta\n- et\n- to")
+    q("#f-dato").fill("2026-12-31"); q("#f-tid").fill("14:30"); q("#felter summary").first.click(); q("#f-link").fill("javascript:alert(1)"); q("#f-linktekst").click(); ok("ugyldigt" in q("#felter").inner_text(),"ugyldigt link afvises"); q("#f-citat").fill("Et citat"); q("#f-citatperson").fill("En person"); q("#f-fakta").fill("Fakta\n- et\n- to")
     q("#f-koord").fill("vrøvl"); q("#f-adresse").click(); ok("Skriv fx" in q("#felter").inner_text(),"forkert koordinat giver besked"); q("#f-koord").fill("55.1, 11.9"); q("#f-adresse").click(); v(); ok(abs(P()["stop"][6]["lat"]-55.1)<1e-5,"koordinatfelt")
     v(1200); ok(q("#gemt").inner_text()=="Gemt i browseren","gemmes automatisk",q("#gemt").inner_text()); før=P(); g.screenshot(path=SK/"redigering.png",full_page=True); aabn(); nu=P()
     for x in(*før["stop"],*nu["stop"]): x.pop("id")
@@ -53,7 +53,7 @@ with sync_playwright() as pw:
     q("#alle").click(); v(); q(".pin").nth(1).click(); v(); ok(g.evaluate("idx")==1,"klik på markør vælger stop"); q("#naeste").click(); ok(g.evaluate("idx")==2,"næste"); q("#forrige").click(); ok(g.evaluate("idx")==1,"forrige")
     # fane Kort
     q("[data-fane=kort]").click(); v()
-    for f in("linje","smaa","navne","jernbane","kommuner","maal"): a=P()["kort"][f]; q(f"[data-kort={f}]").click(); ok(P()["kort"][f]!=a,"kortvalg "+f); q("#fortryd").click(); v(60)
+    for f in("vejnavne","nord","mini","etiket","smaa","navne","jernbane","kommuner","maal"): a=P()["kort"][f]; q(f"[data-kort={f}]").click(); ok(P()["kort"][f]!=a,"kortvalg "+f); q("#fortryd").click(); v(60)
     for f in("b","c","a"): q(f"[data-form={f}]").click(); ok(P()["form"]==f,"læserform "+f)
     ok(g.evaluate("kort.scrollTop===0&&kort.scrollLeft===0&&lærred.height>=kort.clientHeight"),"kortet fylder rammen"); g.screenshot(path=SK/"kort.png")
     # kontrol finder fejl og fører til stoppet
@@ -64,6 +64,58 @@ with sync_playwright() as pw:
     g.set_input_files("#fil",str(fil)); v(400); nu=P(); [x.pop("id") for x in(*før["stop"],*nu["stop"])]; ok(før==nu,"projektfil er ens efter gem og åbn"); (SK/"x.json").write_text("{}"); g.set_input_files("#fil",str(SK/"x.json")); v(300); ok("ikke et KORTSPOR-projekt" in q("#msg").inner_text(),"forkert fil afvises")
     for i in("hjaelp","om"): q("#mere summary").click(); q("#"+i).click(); ok(q("#dlg").is_visible(),"dialog "+i); q("#dlg button").click()
     q("#mere summary").click(); q("#tema").click(); ok(g.evaluate("document.documentElement.classList.contains('moerk')"),"mørkt tema"); q("[data-fane=fort]").click(); v(); g.screenshot(path=SK/"moerk.png"); q("#mere summary").click(); q("#tema").click()
+    # ---------- etape 3 ----------
+    q("#mere summary").click(); q("#demo").click(); v(); q("[data-fane=kort]").click(); v(); demo0=P()
+    for t in("lige","bue","bil","cykel","gang","ingen"): q("#rtype").select_option(t); v(60); bl=g.evaluate("ben(P).map(b=>[b.t,!!b.p,b.km])"); ok(len(bl)==(0 if t=="ingen" else 5) and all(x[1] for x in bl),"forbindelse "+t,bl)
+    for t in("bil","cykel","gang"):
+        x=g.evaluate("t=>{let r=beregnRute(t,xy(P.stop[0]),xy(P.stop[1])),m=0,F=FART[t];for(let i=0;i<r.p.length;i+=2){let b=1e9;D.kl.forEach((k,j)=>{if(F[k]&&rammer(D.L.box,j,[r.p[i]-5,r.p[i+1]-5,r.p[i]+5,r.p[i+1]+5])){let[d]=afstand(j,r.p[i],r.p[i+1],b);if(d<b)b=d}});m=Math.max(m,b)}return[m,r.km,Math.hypot(xy(P.stop[0])[0]-xy(P.stop[1])[0],xy(P.stop[0])[1]-xy(P.stop[1])[1])/1000]}",t); ok(x[0]<1 and x[2]<x[1]<x[2]*2.5,"ruten "+t+" følger tilladte veje",x)
+    q("#rtype").select_option("bil"); ok("beregnet ad vejnettet" in g.evaluate("fortælling(P,{metode:'klik'})"),"beregnet rute mærkes for læseren"); ok("rækkefølgen, ikke en rute" in g.evaluate("(P.rute.type='lige',fortælling(P,{metode:'klik'}))") and "beregnet" not in g.evaluate("rutenote(P)"),"lige linje kaldes aldrig en rute")
+    g.evaluate("P.rute.type='tog';P.stop=[['Næstved',55.2316,11.7670],['Haslev',55.3236,11.9640]].map(([s,a,b])=>nytStop({sted:s,lat:a,lon:b}))"); x=g.evaluate("ben(P)[0]"); ok(x.get("p") and 12<x["km"]<25,"togstrækning Næstved-Haslev",(x.get("km"),x.get("fejl")))
+    x=g.evaluate("(P.rute.type='bil',P.stop[1].lat=56.15,P.stop[1].lon=10.2,ben(P)[0])"); ok("kun beregnes" in x.get("fejl","") and not x.get("p"),"rute uden for området giver besked og ingen linje"); ok(any("Vejen til stop 2 mangler" in t for t in g.evaluate("mangler(P).fejl.map(x=>x.t)")),"manglende rute er en fejl i kontrollen")
+    g.evaluate("t=>{P=læsProjekt(t);commit();felter();tegn()}",demo0); v()
+    q("#rgrad").check(); x=g.evaluate("(P.rute.type='bil',[1,3].map(i=>(kortSVG(P,udsnit({...P.stop[i],bredde:16000}),i,'q','',1000).svg.match(new RegExp('stroke-width=\"9\" d=','g'))||[]).length))"); ok(x==[1,3],"gradvis rute",x); g.evaluate("t=>{P=læsProjekt(t);commit();felter();tegn()}",demo0)
+    # tegning
+    q("#alle").click(); v(); k=q("#kort").bounding_box(); kl=lambda x,y:(lambda k:(g.mouse.click(k["x"]+x,k["y"]+y),v(50)))(q("#kort").bounding_box())
+    for t,pk in(("linje",[(300,200),(400,250)]),("pil",[(300,300),(420,330),(430,380)]),("område",[(500,200),(600,210),(560,300)]),("cirkel",[(700,300),(740,300)])):
+        m=len(P()["tegn"]); q(f"[data-tegn={t}]").click(); [kl(*a) for a in pk]; t=="cirkel" or q("#tfaerdig").click(); v(60); T_=P()["tegn"]; ok(len(T_)==m+1 and T_[-1]["t"]==t and len(T_[-1]["l"])==(1 if t=="cirkel" else len(pk)),"tegn "+t,T_[-1:])
+    r0=P()["tegn"][3]["r"]; h_=q(".hank").nth(1).bounding_box(); g.mouse.move(h_["x"]+8,h_["y"]+8); g.mouse.down(); g.mouse.move(h_["x"]+48,h_["y"]+8,steps=4); g.mouse.up(); v(60); ok(P()["tegn"][3]["r"]>r0*1.5,"træk i cirklens kant")
+    q("#ttekst").fill("Afspærret <b>"); q("#tbredde").select_option("11"); q("#tstiplet").check(); q("#tved").select_option(index=2); x=P()["tegn"][3]; ok(x["tekst"]=="Afspærret <b>" and x["bredde"]==11 and x["stiplet"] and x["ved"]==P()["stop"][1]["id"],"ret tegning",x); K_=g.evaluate("[null,1,2].map(i=>kortSVG(P,i===null?oversigtUdsnit(P,1000):{...udsnit(P.stop[i]),b:20000},i,'q','',1000).svg.includes('Afspærret &lt;b&gt;'))"); ok(K_==[False,True,False],"tegning vises kun ved det valgte stop",K_)
+    q("#tslet").click(); ok(len(P()["tegn"])==3,"slet tegning"); q("[data-tegn=linje]").click(); kl(300,200); q("#tfortryd").click(); v(60); ok(q("#tfortryd").is_disabled(),"fjern punkt"); q("#tstop").click(); v(60); ok(len(P()["tegn"])==3 and q("#tfaerdig").is_hidden(),"annullér tegning")
+    q("[data-tegn=linje]").click(); g.keyboard.press("Enter"); g.keyboard.press("ArrowRight"); g.keyboard.press("Enter"); g.keyboard.press("Shift+Enter"); v(60); ok(len(P()["tegn"])==4,"tegn med tastatur")
+    for t in("almindelig","graa","moerk","minimal","lys"): q(f"[data-stil={t}]").click(); ok(P()["kort"]["stil"]==t and g.evaluate("stilAf(P).land").lower() in g.evaluate("kortSVG(P,udsnit(P.stop[0]),0,'q','',1000).svg").lower(),"kortstil "+t)
+    q("[data-farve=vand]").fill("#123456"); v(); ok("#123456" in g.evaluate("kortSVG(P,udsnit(P.stop[0]),0,'q','',1000).svg"),"egen farve"); q("#farvenul").click(); ok(P()["kort"]["farver"]=={},"nulstil farver")
+    for t in("bogstav","naal","punkt","tal"): q("#mark").select_option(t); ok(P()["kort"]["mark"]==t,"markør "+t)
+    g.evaluate("P.kort.mark='bogstav'"); ok(">C</label>" in g.evaluate("fortælling(P,{metode:'klik'})"),"bogstaver også i bjælken"); g.evaluate("P.kort.mark='tal'"); q("#mstr").select_option("1.25"); q("#mstr").select_option("1")
+    # tegnet rute på ét stop
+    q("[data-fane=fort]").click(); q("#stopliste button").nth(1).click(); q("#f-vej").select_option("manuel"); ok("ikke tegnet endnu" in q("#felter").inner_text(),"tegnet rute mangler"); q("#tegnrute").click(); k=q("#kort").bounding_box(); kl(500,100); kl(480,200); q("#tfaerdig").click(); v(); x=P(); ok(len(x["stop"][1]["bane"])==2 and "indtegnet af redaktionen" in g.evaluate("rutenote(P)"),"tegnet rute",x["stop"][1]["bane"]); q("#rydrute").click(); ok(P()["stop"][1]["bane"]==[],"ryd rute"); q("#f-vej").select_option("")
+    # ---------- sløring: koden må være nøjagtig den samme, uanset hvor i cirklen det rigtige sted ligger ----------
+    q("#stopliste button").nth(0).click(); q("#find").fill("Algade 12 Vordingborg"); v(); g.keyboard.press("Enter"); v(); q("#msg button").click(); v(); q("#f-adresse").fill("Algade 12, Vordingborg"); q("#f-sted").fill("Vordingborg"); v(500)
+    for n_,rad in(("s500",500),("s2000",2000),("s1000",1000)):
+        q("#f-praec").select_option(n_); v(); s=P()["stop"][0]; d=(s["forskyd"][0]**2+s["forskyd"][1]**2)**.5; ok(0<d<=rad*.8+1 and d<rad,"stedet ligger inde i cirklen "+n_,d)
+    for ty in("lige","bil","bue"):
+        for m_ in("klik","fold","statisk"):
+            x=g.evaluate("([t,m])=>{P.rute.type=t;let a=fortælling(P,{metode:m,p:'ksens'}),Q=udenPræcise(P),b=fortælling(Q,{metode:m,p:'ksens'}),R=structuredClone(P),s=R.stop[0],[x,y]=vist(s),[lo,la]=PROJ.tilbage([x+600,y-200]);s.lon=lo;s.lat=la;let[u,v]=xy(s);s.forskyd=[x-u,y-v];s.adresse='Et helt andet sted 7';let c=fortælling(R,{metode:m,p:'ksens'});return[a===b,a===c,a.includes('Algade'),a.length]}",[ty,m_]); ok(x[0] and x[1] and not x[2],f"sløring røber intet: {ty}, {m_}",x)
+    x=g.evaluate("(()=>{P.rute.type='lige';let s=P.stop[0],a=s.forskyd.join();s.praec='s2000';sikrForskydning(s,P.stop);let b=s.forskyd.join();s.praec='s1000';sikrForskydning(s,P.stop);let t=nytStop({...structuredClone(s),id:'nytnytny',forskyd:null});sikrForskydning(t,P.stop);return[a===b,s.forskyd.join()===t.forskyd.join()]})()"); ok(x==[True,True],"samme forskydning genbruges, så udgivelser ikke kan sammenlignes",x)
+    q("#f-tekst").fill("Det skete i Algade."); v(500); ok(any("står i teksten" in t for t in g.evaluate("mangler(P).fejl.map(x=>x.t)")),"vejnavn i teksten ved sløret stop er en fejl"); q("#f-tekst").fill("Det skete i byen."); v(500)
+    ok(g.evaluate("(()=>{P.stop[0].midte=PROJ.tilbage(xy(P.stop[0]));let u=udsnit(P.stop[0]),v=vist(P.stop[0]);P.stop[0].midte=null;return u.x===v[0]&&u.y===v[1]})()"),"et valgt udsnit kan ikke røbe stedet"); g.screenshot(path=SK/"sloeret.png",full_page=True)
+    la=P()["stop"][0]["lat"]; q("#mere summary").click(); q("#gem").click()
+    with g.expect_download() as d: q("#dlg button").nth(0).click()
+    d.value.save_as(SK/"uden.json"); t=(SK/"uden.json").read_text(); ok(str(la) not in t and "Algade" not in t,"projektfil uden præcise steder"); q("#mere summary").click(); q("#gem").click()
+    with g.expect_download() as d: q("#dlg button").nth(1).click()
+    d.value.save_as(SK/"med.json"); ok(str(la) in (SK/"med.json").read_text(),"projektfil med præcise steder"); før=P(); g.set_input_files("#fil",str(SK/"med.json")); v(400); nu=P(); [t.pop("id") for t in(*før["tegn"],*nu["tegn"])]; ok(nu==før,"projekt med ruter, tegninger og sløring er ens efter gem og åbn",[(k,før[k],P()[k]) for k in før if før[k]!=P()[k]])
+    # import
+    (SK/"a.gpx").write_text('<?xml version="1.0"?><gpx xmlns="http://www.topografix.com/GPX/1/1"><wpt lat="55.23" lon="11.76"><name>Start</name></wpt><trk><name>Tur</name><trkseg><trkpt lat="55.23" lon="11.76"><time>2026-12-31T10:00:00Z</time></trkpt><trkpt lat="55.22" lon="11.75"/><trkpt lat="55.20" lon="11.74"/></trkseg></trk></gpx>')
+    (SK/"a.kml").write_text('<kml xmlns="http://www.opengis.net/kml/2.2"><Document><Placemark><name>Sted</name><description><![CDATA[<b>Hej</b><script>1</script>]]></description><Point><coordinates>11.9,55.1,0</coordinates></Point></Placemark><Placemark><name>Flade</name><Polygon><outerBoundaryIs><LinearRing><coordinates>11.7,55.2 11.8,55.2 11.8,55.25 11.7,55.2</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark></Document></kml>')
+    (SK/"a.geojson").write_text(json.dumps(dict(type="FeatureCollection",features=[dict(type="Feature",properties=dict(navn="P"),geometry=dict(type="Point",coordinates=[11.5,55.3])),dict(type="Feature",properties={},geometry=dict(type="LineString",coordinates=[[11.5,55.3],[11.6,55.35]])),dict(type="Feature",properties={},geometry=dict(type="Point",coordinates=[2.3,48.8]))])))
+    (SK/"a.csv").write_text('\ufeffSted;Rubrik;Tekst;Adresse;Breddegrad;Længdegrad;Dato;Klokkeslæt\n"Havnen; syd";Første;"Linje 1\nLinje ""2""";;55,2253;11,7558;31.12.2026;14.30\nTorvet;Anden;Tekst;Algade 12, Vordingborg;;;;\nUkendt;Tredje;x;;;;;\n',"utf-8")
+    def imp(f): q("#mere summary").click(); q("#nyt").click(); v(100); g.set_input_files("#geofil",str(SK/f)); v(500); return P()
+    x=imp("a.gpx"); ok(len(x["stop"])==1 and x["stop"][0]["sted"]=="Start" and len(x["tegn"])==1 and "2026-12-31T" not in json.dumps(x),"GPX",q("#msg").inner_text()); ok("hvor nogen bor" in q("#msg").inner_text(),"advarsel om spor")
+    x=imp("a.kml"); ok(len(x["stop"])==1 and "Hej" in x["stop"][0]["tekst"] and "<" not in x["stop"][0]["tekst"] and x["tegn"][0]["t"]=="område" and len(x["tegn"][0]["l"])==3,"KML",x["stop"]); x=imp("a.geojson"); ok(len(x["stop"])==2 and x["stop"][1]["lat"] is None and len(x["tegn"])==1,"GeoJSON, sted uden for Danmark placeres ikke",x["stop"])
+    x=imp("a.csv"); a=x["stop"]; ok(len(a)==3 and a[0]["sted"]=="Havnen; syd" and abs(a[0]["lat"]-55.2253)<1e-6 and a[0]["dato"]=="2026-12-31" and a[0]["tid"]=="14:30" and 'Linje "2"' in a[0]["tekst"] and a[1]["lat"] and a[2]["lat"] is None,"CSV",a); ok("1 er fundet ud fra" in q("#msg").inner_text() and "1 mangler" in q("#msg").inner_text(),"CSV-besked",q("#msg").inner_text())
+    (SK/"b.gpx").write_text("<gpx><wpt"); imp("b.gpx"); ok("ikke gyldig" in q("#msg").inner_text(),"ødelagt fil afvises")
+    # resten af landet, og projekter fra 0.2
+    q("#tilfoej").click(); q("#find").fill("Skagen"); v(); g.keyboard.press("Enter"); v(); s=P()["stop"][0]; ok(57.6<s["lat"]<57.8,"by uden for området",s); ok("GeoNames" in g.evaluate("fortælling(P,{metode:'klik'})"),"GeoNames krediteres")
+    x=g.evaluate("(()=>{let a=læsProjekt({app:'KORTSPOR',v:1,stop:[{sted:'A',lat:55.2,lon:11.7}],kort:{linje:false}}),b=læsProjekt({app:'KORTSPOR',v:1,stop:[],kort:{linje:true}});return[a.rute.type,b.rute.type,a.stop[0].praec]})()"); ok(x==["ingen","lige","praecis"],"projekter fra version 0.2 kan åbnes",x)
     # demo og eksempler
     q("#mere summary").click(); q("#demo").click(); v(); ok(len(P()["stop"])==6,"hent demonstrationen"); demo=P(); (EX/"demoprojekt.kortspor.json").write_text(json.dumps(demo,ensure_ascii=False,indent=1),"utf-8")
     q("[data-fane=eks]").click(); v(800); KODE={}
@@ -83,7 +135,19 @@ with sync_playwright() as pw:
     for w in("375","768","600","700","800","fuld"): q(f"[data-b='{w}']").click(); v(700); ok(w=="fuld" or q(".scene iframe").bounding_box()["width"]==int(w),"visning "+w)
     fr=g.frame_locator(".scene iframe"); fr.locator("[class$=p0] [class$=g] label").click(); v(); ok(fr.locator("h3").first.is_visible(),"læservisningen kan klikkes uden scripts"); q("#egen").fill("500"); q("#egen").press("Tab"); v(700); ok(q(".scene iframe").bounding_box()["width"]==500,"egen bredde"); q("#ucss").check(); v(700); ok(fr.locator("h3").count()==6 and fr.locator("h3").last.is_visible(),"uden CSS vises alt")
     ok(not net,"intet sendes eller hentes fra nettet",net); ok(not js,"ingen fejl i konsollen",js)
-    g.set_viewport_size(dict(width=375,height=800)); q("[data-fane=fort]").click(); v(); ok(g.evaluate("document.documentElement.scrollWidth<=innerWidth"),"værktøjet passer på mobil",g.evaluate("document.documentElement.scrollWidth")); g.screenshot(path=SK/"mobil.png",full_page=True)
+    for w in(320,375,430,600,768,900):
+        g.set_viewport_size(dict(width=w,height=800))
+        for f_ in("fort","kort","laes","eks"):
+            q(f"[data-fane={f_}]").click(); v(500); ud=g.evaluate("[...document.querySelectorAll('button,input,select,textarea,summary')].filter(e=>e.checkVisibility()&&!e.closest('#stopliste,#pins,#zoom,.scene,.sr')).filter(e=>{let r=e.getBoundingClientRect();return r.width&&(r.left<-1||r.right>innerWidth+1)}).map(e=>e.id||e.textContent)"); ok(g.evaluate("document.documentElement.scrollWidth<=innerWidth") and not ud,f"mobil {w} {f_}: alt er inden for skærmen",ud)
+            if w==375: g.screenshot(path=SK/f"mobil-{f_}.png",full_page=f_!="laes")
+        g.evaluate("scrollTo(0,0)"); q("#mere summary").click(); r_=q("#meremenu").bounding_box(); ok(r_["x"]>=0 and r_["x"]+r_["width"]<=w and r_["y"]+r_["height"]<=800,f"mobil {w}: menuen Mere kan ses helt",r_); w==375 and g.screenshot(path=SK/"mobil-mere.png"); q("#mere summary").click()
+    # fingre på telefon: træk, knib, placér og træk markør
+    c4=b.new_context(viewport=dict(width=390,height=780),has_touch=True,is_mobile=True,device_scale_factor=2); t_=c4.new_page(); t_.goto((R/"index.html").as_uri()); t_.wait_for_selector("body[data-klar]",timeout=30000); t_.wait_for_timeout(300); cdp=c4.new_cdp_session(t_)
+    t_.locator("#kort").scroll_into_view_if_needed(); k=t_.locator("#kort").bounding_box(); X,Y=k["x"]+k["width"]/2,k["y"]+k["height"]/2
+    def fing(ty,*p): cdp.send("Input.dispatchTouchEvent",dict(type=ty,touchPoints=[dict(x=a,y=c_,id=i) for i,(a,c_) in enumerate(p)])); t_.wait_for_timeout(30)
+    V0=t_.evaluate("({...V})"); fing("touchStart",(X+60,Y+70)); fing("touchMove",(X+30,Y+60)); fing("touchMove",(X,Y+50)); fing("touchEnd"); V1=t_.evaluate("({...V})"); ok(V1["x"]>V0["x"],"finger flytter kortet")
+    fing("touchStart",(X-30,Y+60),(X+30,Y+60)); fing("touchMove",(X-60,Y+60),(X+60,Y+60)); fing("touchMove",(X-80,Y+60),(X+80,Y+60)); fing("touchEnd"); ok(t_.evaluate("V.u")<V1["u"]*.6,"to fingre zoomer")
+    t_.locator("#stopliste button").nth(0).tap(); t_.wait_for_timeout(300); t_.locator("#kort").scroll_into_view_if_needed(); k=t_.locator(".pin.akt").bounding_box(); a=t_.evaluate("P.stop[0].lon"); X,Y=k["x"]+17,k["y"]+17; fing("touchStart",(X,Y)); fing("touchMove",(X+20,Y)); fing("touchMove",(X+50,Y)); fing("touchEnd"); ok(t_.evaluate("P.stop[0].lon")>a,"finger flytter markør"); t_.locator("#placer").tap(); k=t_.locator("#kort").bounding_box(); a=t_.evaluate("P.stop[0].lon"); t_.touchscreen.tap(k["x"]+60,k["y"]+150); t_.wait_for_timeout(200); ok(t_.evaluate("P.stop[0].lon")<a,"tryk placerer stoppet"); g.set_viewport_size(dict(width=375,height=800))
     # ---------- den færdige kode, JavaScript slået fra ----------
     c2=b.new_context(java_script_enabled=False); h=c2.new_page(); e=h.evaluate
     for navn,k in KODE.items():

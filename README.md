@@ -7,9 +7,9 @@ Webapp til geografiske fortællinger for journalister. Den færdige grafik virke
 - [Kravspecifikation](kravspecifikation.md)
 - `eksempler`: demoprojekt og færdige koder
 
-**Status:** Version 0.2.1, etape 2 af 6. Ruter, tegneværktøjer, sløring, billeder, udseende, PNG, PDF og ZIP er ikke bygget endnu.
+**Status:** Version 0.3, etape 3 af 6. Billeder, udseende, PNG, PDF og ZIP er ikke bygget endnu.
 
-Kortdata: © OpenStreetMap-bidragydere (ODbL 1.0).
+Kortdata: © OpenStreetMap-bidragydere (ODbL 1.0). Byer uden for de fem kommuner: GeoNames (CC BY 4.0).
 
 ## Hosting
 Læg `index.html` i en mappe på webserveren. På GitHub: Settings, Pages, Deploy from a branch, `main`, `/ (root)`.

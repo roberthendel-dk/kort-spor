@@ -3,7 +3,8 @@
 const esc=t=>String(t??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
 const KILDE='© OpenStreetMap-bidragydere';
-let D=null,DM=null,ADR=null,area=null;
+let D=null,DM=null,ADR=null,area=null,BYER=[];
+const SJÆLLAND=['Slagelse','Sorø','Næstved','Faxe','Vordingborg','Stevns','Greve','Holbæk','Kalundborg','Køge','Lejre','Odsherred','Ringsted','Roskilde','Solrød','Helsingør','Gribskov','Halsnæs','Hillerød','København'];
 /* ---------- Projektion: lokal transversal Mercator (GRS80, midtermeridian 11,75° Ø, 55,2° N).
    Samme definition som PROJ i tools/kortformat.py. Længdegrad/breddegrad ind, meter ud. ---------- */
 const PROJ=(()=>{
@@ -65,11 +66,11 @@ function nabo(g){let{q}=midt(g),best=600,n='';D.kl.forEach((k,i)=>{let h=D.gr[i]
 function søg(q){q=q.trim();let f=fold(q);if(!f)return{træf:[],besk:'',antal:0};
 let særlig=koordinat(q)||adresseSøg(q),pkt=x=>({n:x.n,h:x.h,x:x.x,y:x.y,bredde:2000,adresse:x.h.startsWith('Adresse')?x.n+', '+x.h.slice(10):'',koord:!x.h.startsWith('Adresse')});
 if(særlig&&(særlig.besk||særlig.ud.length)){let l=(særlig.ud||[]);if(!særlig.besk||!særlig.vej)return{træf:l.slice(0,40).map(pkt),besk:særlig.besk||'',antal:l.length};f=fold(særlig.vej)}
-if(!indeks)byg();let ord=f.split(/[\s,]+/).filter(Boolean),alle=[];
+if(!indeks){byg();for(let b of BYER)if(!detaljeret(b.x,b.y)&&!D.steder.some(s=>s.n===b.n&&s.t<3&&Math.hypot(s.x-b.x,s.y-b.y)<4000)){let k=kommuneNavn(b.x,b.y);indeks.push({t:'by',n:b.n,f:fold(b.n),b,v:b.p>20000?9:b.p>3000?7:4,h:'By · '+(k?k+' Kommune':'Danmark')})}}let ord=f.split(/[\s,]+/).filter(Boolean),alle=[];
 for(let x of indeks){let r=x.f===f?100:x.f.startsWith(f)?60:x.f.includes(f)?20:0;if(!r&&ord.length>1){x.fh??=fold(x.n+' '+x.h);if(ord.every(o=>x.fh.includes(o)))r=x.f.startsWith(ord[0])?50:10}if(r)alle.push([r+x.v+(x.n.toLowerCase()===q.toLowerCase()?5:0),x])}
 alle.sort((a,b)=>b[0]-a[0]||a[1].n.localeCompare(b[1].n,'da')||a[1].h.localeCompare(b[1].h,'da'));let t=alle.slice(0,40).map(a=>({...a[1]})),set={};
 t.forEach(x=>{(set[x.t+x.n+x.h]??=[]).push(x)});for(let v of Object.values(set))if(v.length>1&&v[0].t==='vej')for(let x of v){let n=nabo(x.i);if(n)x.h+=' · ved '+n}
-return{træf:t.map(x=>{if(x.t==='vej'){let{q}=midt(x.i);return{n:x.n,h:'Vej · '+x.h,x:q[0],y:q[1],bredde:2500,adresse:x.n}}let p=D.steder[x.i],l=Math.sqrt(2**p.r*1e4);return{n:x.n,h:x.h,x:p.x,y:p.y,bredde:[7000,6000,3600,2400,3600,clamp(l*2.6,2500,60000),clamp(l*2.6,2500,60000),2000][p.t],adresse:''}}),besk:særlig?.besk||'',antal:alle.length}}
+return{træf:t.map(x=>{if(x.t==='vej'){let{q}=midt(x.i);return{n:x.n,h:'Vej · '+x.h,x:q[0],y:q[1],bredde:2500,adresse:x.n}}if(x.t==='by')return{n:x.n,h:x.h,x:x.b.x,y:x.b.y,bredde:16000,adresse:''};let p=D.steder[x.i],l=Math.sqrt(2**p.r*1e4);return{n:x.n,h:x.h,x:p.x,y:p.y,bredde:[7000,6000,3600,2400,3600,clamp(l*2.6,2500,60000),clamp(l*2.6,2500,60000),2000][p.t],adresse:''}}),besk:særlig?.besk||'',antal:alle.length}}
 async function hentAdresser(t){let st=await pakUd(t),m=JSON.parse(new TextDecoder().decode(st[0]));if(m.g!==D.grupper.length)return null;
 let[v,n,b,x,y]=st.slice(1).map(tal),A={bog:m.bog,ekstra:m.ekstra,veje:new Map,n,b,x:new Float64Array(n.length),y:new Float64Array(n.length)},[ox,oy]=D.meta.o;
 for(let i=0,g=0,p=0;i<v.length;i+=2){g+=v[i];let til=p+v[i+1];A.veje.set(g,[p,til]);for(let h=0,q=0,w=0;p<til;p++){h+=n[p];n[p]=h;q+=uz(x[p]);w+=uz(y[p]);A.x[p]=q+ox;A.y[p]=w+oy}}return A}
@@ -95,7 +96,7 @@ const iDanmark=(x,y)=>{let[lo,la]=PROJ.tilbage([x,y]);return lo>7.5&&lo<15.5&&la
 /* Er stedet dækket af det detaljerede kort? */
 const detaljeret=(x,y)=>kommuneVed(x,y)>0;
 async function hentKort(){if(!window.DecompressionStream)throw Error('gammel');let t=i=>document.getElementById(i).textContent.trim();
-D=await afkod(t('kortdata'));DM=await afkod(t('minidata'));ADR=await hentAdresser(t('adresser'));let{o,wh}=D.meta;area=[o[0],o[1],o[0]+wh[0],o[1]+wh[1]]}
+D=await afkod(t('kortdata'));DM=await afkod(t('minidata'));ADR=await hentAdresser(t('adresser'));BYER=JSON.parse(t('byer')).map(([n,la,lo,p])=>{let[x,y]=PROJ.frem([lo,la]);return{n,x,y,p}});let{o,wh}=D.meta;area=[o[0],o[1],o[0]+wh[0],o[1]+wh[1]]}
 /* Udstrækning af navngivne kommuner som [x,y,bredde] i meter */
 function udstræk(navne){let b=[1/0,1/0,-1/0,-1/0];for(let f of DM.flader)if(f.k===4&&(!navne||navne.includes(DM.meta.kommuner[f.w]))){let e=DM.R.box.subarray(4*f.r,4*f.r+4);b=[Math.min(b[0],e[0]),Math.min(b[1],e[1]),Math.max(b[2],e[2]),Math.max(b[3],e[3])]}
 return[(b[0]+b[2])/2,(b[1]+b[3])/2,Math.max(b[2]-b[0],(b[3]-b[1])*1.28)*1.08]}

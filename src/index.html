@@ -15,7 +15,7 @@
 <div id="bar">
 <div id="faner" role="tablist" aria-label="Faner"></div>
 <div class="rk"><button id="fortryd" disabled title="Ctrl/⌘ + Z">Fortryd</button><button id="gentag" disabled title="Ctrl/⌘ + Skift + Z">Gentag</button>
-<details id="mere"><summary>Mere</summary><div id="meremenu"><button id="nyt">Nyt projekt</button><button id="aabn">Åbn projekt</button><button id="gem">Gem projekt som fil</button><button id="demo">Hent demonstrationen</button><button id="hjaelp">Hjælp</button><button id="tema">Mørkt tema</button><button id="om">Om værktøjet</button></div></details></div>
+<details id="mere"><summary>Mere</summary><div id="meremenu"><button id="nyt">Nyt projekt</button><button id="aabn">Åbn projekt</button><button id="gem">Gem projekt som fil</button><button id="import">Importér steder og ruter</button><button id="demo">Hent demonstrationen</button><button id="hjaelp">Hjælp</button><button id="tema">Mørkt tema</button><button id="om">Om værktøjet</button></div></details></div>
 </div>
 <div id="msg" role="status" aria-live="polite" hidden><span></span><button>OK</button></div>
 <main id="app">
@@ -30,8 +30,8 @@
 <section class="boks" id="kortboks">
 <div class="kortbar"><div class="find"><label class="sr" for="find">Søg efter sted</label><input id="find" type="search" autocomplete="off" placeholder="Søg adresse, vej, by eller koordinat" role="combobox" aria-expanded="false" aria-controls="hits"><ul id="hits" role="listbox" aria-label="Søgeresultater" hidden></ul></div>
 <label class="sr" for="genvej">Gå til område</label><select id="genvej"><option value="">Gå til …</option></select><button id="placer" aria-pressed="false">Placér ved klik</button></div>
-<div id="kort" tabindex="0" role="application" aria-label="Kort. Piletaster flytter, plus og minus zoomer."><canvas></canvas><div id="ramme" aria-hidden="true"><span>Læserens udsnit</span></div><div id="pins"></div><div id="zoom"><button data-z="0.5" aria-label="Zoom ind">+</button><button data-z="2" aria-label="Zoom ud">−</button><button id="alle" aria-label="Vis alle stop" title="Vis alle stop">⤢</button></div><small id="kred">© OpenStreetMap-bidragydere</small></div>
-<div class="rk under"><p id="khjaelp"></p><button id="laas"></button><button id="nulstil" hidden>Nulstil udsnit</button></div>
+<div id="kort" tabindex="0" role="application" aria-label="Kort. Piletaster flytter, plus og minus zoomer."><canvas></canvas><div id="ramme" aria-hidden="true"><span>Læserens udsnit</span></div><div id="pins"></div><div id="haandtag" aria-hidden="true"></div><div id="zoom"><button data-z="0.5" aria-label="Zoom ind">+</button><button data-z="2" aria-label="Zoom ud">−</button><button id="alle" aria-label="Vis alle stop" title="Vis alle stop">⤢</button></div><small id="kred">© OpenStreetMap-bidragydere</small></div>
+<div class="rk under"><p id="khjaelp"></p><button id="tfortryd" hidden>Fjern punkt</button><button id="tstop" hidden>Annullér</button><button id="tfaerdig" class="hoved" hidden>Færdig</button><button id="laas"></button><button id="nulstil" hidden>Nulstil udsnit</button></div>
 </section>
 <section class="boks" id="felter"></section>
 </article>
@@ -40,6 +40,7 @@
 </main>
 <p id="lokalt">Dit projekt bliver i browseren på din computer.</p><p id="version"></p>
 <input type="file" id="fil" accept=".json,application/json" hidden>
+<input type="file" id="geofil" accept=".gpx,.kml,.geojson,.json,.csv,.tsv,.txt" hidden>
 <dialog id="dlg" aria-labelledby="dlgt"></dialog>
 <noscript>KORTSPOR kræver, at JavaScript er slået til. Den færdige fortælling gør ikke.</noscript>
 <!--%DATA%-->

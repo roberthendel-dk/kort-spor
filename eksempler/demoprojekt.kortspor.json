@@ -1,6 +1,6 @@
 {
  "app": "KORTSPOR",
- "v": 1,
+ "v": 2,
  "form": "a",
  "over": "Demonstration",
  "titel": "Fra Næstved til det åbne hav",
@@ -14,17 +14,31 @@
  "bredde": null,
  "metode": "klik",
  "iframe": false,
+ "rute": {
+  "type": "lige",
+  "gradvis": false,
+  "farve": "#0064af"
+ },
+ "tegn": [],
  "kort": {
-  "linje": true,
+  "stil": "lys",
+  "farver": {},
+  "mark": "tal",
+  "mfarve": "#f58b1b",
+  "mstr": 1,
+  "etiket": false,
   "navne": true,
   "smaa": true,
+  "vejnavne": false,
   "maal": true,
+  "nord": false,
+  "mini": false,
   "kommuner": false,
   "jernbane": true
  },
  "stop": [
   {
-   "id": "d8d5fcc4-2fc6-44ce-8b12-605c7f4e4a3b",
+   "id": "9559f80d-469f-4c99-aa45-28bab7df5600",
    "sted": "Næstved Havn",
    "adresse": "",
    "lat": 55.2253,
@@ -42,10 +56,16 @@
    "kilde": "",
    "link": "",
    "linktekst": "",
-   "skjult": false
+   "skjult": false,
+   "praec": "praecis",
+   "forskyd": null,
+   "vej": "",
+   "bane": [],
+   "farve": "",
+   "etiket": ""
   },
   {
-   "id": "7c127bfe-bc2d-4887-85e3-513dbe71df09",
+   "id": "8ce479f2-2e89-4892-9fb8-fdc88b99ec9f",
    "sted": "Gavnø",
    "adresse": "",
    "lat": 55.18885,
@@ -63,10 +83,16 @@
    "kilde": "",
    "link": "https://lex.dk/Gavnø_-_ø",
    "linktekst": "Læs om Gavnø på lex.dk",
-   "skjult": false
+   "skjult": false,
+   "praec": "praecis",
+   "forskyd": null,
+   "vej": "",
+   "bane": [],
+   "farve": "",
+   "etiket": ""
   },
   {
-   "id": "355c7c00-7769-4961-a57e-8ca892505fcb",
+   "id": "2755c26b-8b11-4381-878d-1ddeefd4c0cd",
    "sted": "Karrebæk",
    "adresse": "",
    "lat": 55.189,
@@ -84,10 +110,16 @@
    "kilde": "",
    "link": "",
    "linktekst": "",
-   "skjult": false
+   "skjult": false,
+   "praec": "praecis",
+   "forskyd": null,
+   "vej": "",
+   "bane": [],
+   "farve": "",
+   "etiket": ""
   },
   {
-   "id": "f2dfbdb6-558c-4341-8040-ea070bf76355",
+   "id": "ccefb5c0-b632-449a-9257-b73b2e126632",
    "sted": "Karrebæksminde",
    "adresse": "",
    "lat": 55.1775,
@@ -105,10 +137,16 @@
    "kilde": "",
    "link": "",
    "linktekst": "",
-   "skjult": false
+   "skjult": false,
+   "praec": "praecis",
+   "forskyd": null,
+   "vej": "",
+   "bane": [],
+   "farve": "",
+   "etiket": ""
   },
   {
-   "id": "d856c21e-ac92-4a8e-b551-3bbd363c0a00",
+   "id": "219aedce-4813-422f-adea-1da74a26683a",
    "sted": "Græshoppebroen",
    "adresse": "",
    "lat": 55.176567,
@@ -126,10 +164,16 @@
    "kilde": "",
    "link": "",
    "linktekst": "",
-   "skjult": false
+   "skjult": false,
+   "praec": "praecis",
+   "forskyd": null,
+   "vej": "",
+   "bane": [],
+   "farve": "",
+   "etiket": ""
   },
   {
-   "id": "b5aee6ce-b745-4f2b-b307-0684b68a6fb4",
+   "id": "f0dc5bdb-859b-47d9-b4df-a7f4788d5ce4",
    "sted": "Enø",
    "adresse": "",
    "lat": 55.17168,
@@ -147,7 +191,13 @@
    "kilde": "",
    "link": "",
    "linktekst": "",
-   "skjult": false
+   "skjult": false,
+   "praec": "praecis",
+   "forskyd": null,
+   "vej": "",
+   "bane": [],
+   "farve": "",
+   "etiket": ""
   }
  ]
 }
