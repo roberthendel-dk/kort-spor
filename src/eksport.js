@@ -93,7 +93,7 @@ indsat='<g transform="translate('+hj.x+' '+hj.y+')"><rect width="'+w+'" height="
 let brugt=new Set,fri=r=>r[0]>8&&r[2]<KW-8&&r[1]>8&&r[3]<h-8&&!opt.some(a=>ram(a,r));
 if(T.etiket)for(let{s,i,boks:egen,v:[x,y]}of st){if(!s.sted||s.etiket==='skjul'||x<0||y<0||x>KW||y>h)continue;let b=s.sted.length*34*.56,d=R+14,my=nål?y-56*Z:y,A={h:[x+d,my+12,'start',x+d,x+d+b],v:[x-d,my+12,'end',x-d-b,x-d],o:[x,nål?y-100*Z:y-d-6,'middle',x-b/2,x+b/2],u:[x,y+(nål?36:d+28),'middle',x-b/2,x+b/2]},boks=q=>[q[3]-6,q[1]-32,q[4]+6,q[1]+12],valg=s.etiket&&A[s.etiket]?[A[s.etiket]]:['h','v','o','u'].map(n=>A[n]),q=s.etiket?valg[0]:valg.find(q=>{let r=boks(q);return r[0]>4&&r[2]<KW-4&&r[1]>4&&r[3]<h-4&&!opt.some(a=>a!==egen&&ram(a,r))})||valg.find(q=>{let r=boks(q);return r[0]>4&&r[2]<KW-4});if(!q)continue;opt.push(boks(q));brugt.add(s.sted);skrift+=tekst(q[0],q[1],s.sted,34,F.tekst,'y','',q[2])}
 if(T.navne){let kand=inde?D.steder.filter(s=>s.t<7&&(T.smaa||![3,4].includes(s.t))&&!(mini_&&s.t>2&&s.t!==6)&&!(ov&&s.t===3&&s.r<12)&&!(fjern&&(s.t>2&&s.t!==6||s.t===2&&s.r<14))).map(s=>({n:s.n,t:s.t,v:(s.t===6?-1:s.t===5?2:s.t)*100-s.r,q:f(s.x,s.y)})):BYER.filter(b=>b.p>(u.b>250000?28000:u.b>120000?9000:u.b>50000?2500:0)).map(b=>({n:b.n,t:b.p>20000?1:b.p>3000?2:3,v:-b.p,q:f(b.x,b.y)}));
-for(let{n,t,q:[x,y]}of kand.filter(({q:[x,y]})=>x>0&&x<KW&&y>0&&y<h).sort((a,b)=>a.v-b.v||a.n.localeCompare(b.n,'da'))){if(brugt.has(n)||brugt.size>=26)continue;let z=t<2?46:t===2||t===6?36:31,b=n.length*z*.56,r=[[0,0],[0,-75],[0,85],[b/2+70,0],[-b/2-70,0],[b/2+40,-60],[-b/2-40,-60],[b/2+40,70],[-b/2-40,70]].map(([i,j])=>[x+i-b/2-8,y+j-z*.8,x+i+b/2+8,y+j+z*.4,x+i,y+j]).find(fri);
+for(let{n,t,q:[x,y]}of kand.filter(({q:[x,y]})=>x>0&&x<KW&&y>0&&y<h).sort((a,b)=>a.v-b.v||a.n.localeCompare(b.n,'da'))){if(brugt.has(n)||brugt.size>=26)continue;let z=t<2?46:t===2||t===6?36:31,zm=t===3||t===4||t===5?z:Math.max(z,50)/* skriften er 50 på telefoner */,b=n.length*zm*.56,r=[[0,0],[0,-75],[0,85],[b/2+70,0],[-b/2-70,0],[b/2+40,-60],[-b/2-40,-60],[b/2+40,70],[-b/2-40,70]].map(([i,j])=>[x+i-b/2-8,y+j-zm*.8,x+i+b/2+8,y+j+zm*.4,x+i,y+j]).find(fri);
 if(!r)continue;opt.push(r);brugt.add(n);skrift+=tekst(r[4],r[5],n,z,t===6?F.vandtekst:F.tekst,t===3||t===4||t===5?'z':'y',t===6?' font-style="italic"':'')}}
 /* Vejnavne på de nære kort: langs det længste nogenlunde lige stykke */
 if(T.vejnavne&&inde&&u.b<6500){let V=[];D.G.forEach((ix,g)=>{let n=vejnavn(g);if(!n)return;let bedst=null,z=26,w=n.length*z*.53+26;for(let i of ix){let kl=D.kl[i];if(kl>7||mini_&&kl>4&&u.b>3000||!rammer(D.L.box,i,m))continue;for(let q of linjeDele(D.L,i,f,[20,20,KW-20,h-20]))for(let a=0;a<q.length-2;a+=2){let v0=Math.atan2(q[a+3]-q[a+1],q[a+2]-q[a]),l=0,j=a;while(j<q.length-2){let v=Math.atan2(q[j+3]-q[j+1],q[j+2]-q[j])-v0;v=Math.abs(Math.atan2(Math.sin(v),Math.cos(v)));if(v>.16)break;l+=Math.hypot(q[j+2]-q[j],q[j+3]-q[j+1]);j+=2}if(l>w&&(!bedst||l>bedst.l))bedst={l,a:[q[a],q[a+1]],b:[q[j],q[j+1]],kl}}}if(bedst)V.push({n,w,...bedst})});
@@ -176,16 +176,21 @@ ${r} .${p}j>.${p}b{margin:12px;background:${U.boks};border:1px solid ${U.kant};b
 ${r} .${p}b .${p}e{background:${U.bund}}`}[U.skab]+'\n'}
 /* På smalle skærme må fortællingen ikke blive højere end skærmen. Numre, kort og knapper bliver stående, og teksten ruller imellem dem. Kræver .r~, så alt stadig vises, hvis CMS'et fjerner radioknapperne.
 I en iframe er vh iframens egen højde. Den sættes af iframeKode, så her skal fortællingen blot fylde den ud */
-const SKÆRM='max(440px,min(700px,86svh))';
-function smal(r,p,U,F,iframe){let bag=U.skab==='felt'?U.boks:U.bund,y=F==='d'||F==='e',ydre=r+' .'+p+'r~.'+p+(y?'do':'ps'),ps=r+(y?' .'+p+'r~.'+p+'do>.':' .'+p+'r~.')+p+'ps';return`@container (max-width:639px){${ydre}{${iframe?'height:100vh;flex:none':'max-height:'+SKÆRM}}
+const SKÆRM='max(440px,min(760px,92svh))';
+function smal(r,p,U,F,iframe){let y=F==='d'||F==='e',ydre=r+' .'+p+'r~.'+p+(y?'do':'ps'),ps=r+(y?' .'+p+'r~.'+p+'do>.':' .'+p+'r~.')+p+'ps';return`@container (max-width:639px){${ydre}{${iframe?'height:100vh;flex:none':'max-height:'+SKÆRM}}
 ${y?`${ydre}{display:flex;flex-direction:column}${ydre}>*{flex:none}${ps}{flex:0 1 auto;${iframe?'flex-grow:1;':''}min-height:0}`:''}
 ${ps}{grid-template-rows:minmax(0,1fr)}
 ${ps} .${p}p{display:flex;flex-direction:column;min-height:0}
 ${ps} .${p}j{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
 ${ps} .${p}n,${ps} .${p}u,${ps} .${p}g{flex:none}
-${ps} .${p}b{flex:1 1 auto;min-height:0;padding:12px ${U.pad}px}
-${ps} .${p}sc{flex:0 1 auto;min-height:0;overflow-y:auto;background:linear-gradient(${bag}00,${bag} 75%) 0 100%/100% 44px no-repeat local,linear-gradient(${bag}00,${blend(U.tekst,bag,.28)}) 0 100%/100% 12px no-repeat scroll}
-${ps} .${p}g{padding-top:10px}}`}
+${ps} .${p}b{flex:1 1 auto;min-height:0;padding:10px ${U.pad}px}
+${ps} .${p}sc{flex:0 1 auto;min-height:0;overflow-y:auto;padding-bottom:20px;-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),#0000);mask-image:linear-gradient(#000 calc(100% - 26px),#0000)}
+${ps} .${p}lo{display:none}
+${ps} .${p}t{font-size:${Math.round(23*U.str*U.rub)}px;margin-bottom:8px}
+${ps} .${p}sc>:last-child{margin-bottom:0}
+${ps} .${p}n label{height:${U.skab==='linje'?28:40}px}
+${ps} .${p}n label+label::after{top:19px}
+${ps} .${p}g{padding-top:4px}}`}
 function css(p,P,metode,iframe,n){let r='#'+p,U=udseendeAf(P),lav=f=>Array.from({length:n+1},(_,i)=>f(i)).join(','),px=v=>Math.round(v*U.str*10)/10+'px',F=P.form,maks=U.maks||(F==='b'?760:1000),delt=F==='a'||F==='d',H=U.hjoerne,h2=Math.round(H*.78);
 return`${r}{all:revert;display:block;position:relative;container-type:inline-size;box-sizing:border-box;max-width:${iframe?'none':maks+'px'};margin:${iframe?0:'24px auto'};background:${U.bund};color:${U.tekst};font-size:16px;line-height:1.5;${U.fam?'font-family:'+U.fam+';':''}text-align:left;${iframe?'border:0;min-height:100vh;display:flex;flex-direction:column':`border:1px solid ${U.kant};border-radius:${H}px`};overflow:hidden}
 ${r} *:not(svg,svg *){all:revert;box-sizing:border-box;font-family:inherit}
@@ -285,7 +290,7 @@ let k=kortSVG(P,u,i<0?null:i,p,navn,h),kred=kredit(k.grov);if(stat)return k.svg.
 let hit=klik?k.pkt.filter(q=>q.i!==i&&q.x>0&&q.x<100&&q.y>0&&q.y<100).map(q=>'<label for="'+p+'-r'+(q.i+1)+'" class="'+p+'h'+(fast?' '+p+'h'+(q.i+1):'')+'" style="display:none;left:'+q.x.toFixed(1)+'%;top:'+q.y.toFixed(1)+'%" title="'+esc(navnAf(S[q.i]))+'">'+mærke(P,q.i)+'</label>').join(''):'';
 return'<div class="'+p+'u"><div class="'+p+'k">'+k.svg+hit+'</div><small class="'+p+'c">'+kred+'</small></div>'};
 let kilde=(s,k)=>U.kilde==='stop'&&k?lille('Kilde: '+linjeTekst(k)):'',kilder=()=>{if(U.kilde!=='slut')return'';let l=[P.kilde?linjeTekst(P.kilde):'',...S.filter(s=>s.kilde).map(s=>esc(navnAf(s))+': '+linjeTekst(s.kilde))].filter(Boolean);return l.length?lille('Kilder: '+l.join('. ')):''};
-let intro=()=>(P.over?el('p','o',esc(P.over)):'')+(P.titel?el('h2','t',esc(P.titel)):'')+billeder(P)+(P.manchet?el('p',stat?'w':'xw',linjeTekst(P.manchet)):'')+tekst(P.tekst)+(!stat&&n&&F!=='e'?'<ol class="'+p+'l">'+S.map(s=>'<li>'+esc(navnAf(s))+'</li>').join('')+'</ol>':'')+lille([P.forfatter?'Af '+esc(P.forfatter):'',datoTekst(P.dato)].filter(Boolean).join(', '))+kilde(P,P.kilde);
+let intro=()=>(P.over?el('p','o',esc(P.over)):'')+(P.titel?el('h2','t',esc(P.titel)):'')+billeder(P)+(P.manchet?el('p',stat?'w':'xw',linjeTekst(P.manchet)):'')+tekst(P.tekst)+(!stat&&n&&F!=='e'?'<ol class="'+p+'l '+p+'lo">'+S.map(s=>'<li>'+esc(navnAf(s))+'</li>').join('')+'</ol>':'')+lille([P.forfatter?'Af '+esc(P.forfatter):'',datoTekst(P.dato)].filter(Boolean).join(', '))+kilde(P,P.kilde);
 let stop=(s,i)=>{let tid=tidTekst(s.dato,s.tid),l=godtLink(s.link||'');return el('p','o',metode==='fold'?'Stop '+(i+1)+' af '+n:'Stop '+(i+1)+' af '+n+(s.sted?': '+esc(s.sted):''))+lille([tid,slørR(s)?'':esc(s.adresse)].filter(Boolean).join(' · '))+(slørR(s)?lille('Placeringen er sløret. Stedet ligger et sted i cirklen.'):s.praec==='omtrent'?lille('Placeringen er omtrentlig.'):'')+(s.over?el('p','o',esc(s.over)):'')+(s.rubrik?el('h3','t',esc(s.rubrik)):'')+billeder(s)+tekst(s.tekst)+medie(s)+(s.citat?el('blockquote','v','»'+linjeTekst(s.citat)+'«'+(s.citatperson?'<cite'+(stat?' style="display:block;font-size:14px;font-style:normal;color:'+U.dæmp+'"':'')+'>'+esc(s.citatperson)+'</cite>':'')):'')+(s.fakta?el('div','e',(stat?'<strong style="'+B0+'display:block;font-size:16px;margin:0 0 6px">Fakta</strong>':el('p','o','Fakta'))+tekst(s.fakta)):'')+(l?el('p','x','<a href="'+esc(l)+'">'+esc(s.linktekst||new URL(l).hostname||l)+'</a>'):'')+kilde(s,s.kilde)+(i===n-1?(P.slut?tekst(P.slut):'')+kilder():'')};
 let aria='aria-label="'+esc(P.titel||'Geografisk fortælling')+'"';
 if(stat){let B=x=>x?'<div style="display:block;float:none;border:0;margin:0;padding:'+U.pad+'px '+U.pad+'px 10px">'+x+'</div>':'';
