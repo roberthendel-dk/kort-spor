@@ -10,7 +10,7 @@ const FARVENAVN={land:'Land',vand:'Vand',skov:'Skov',by:'Bebyggelse',vej:'Veje'}
 /* Den valgte stil med journalistens egne farver oven på */
 function stilAf(P){let K=P.kort,F={...(STILE[K.stil]||STILE.lys)},E=K.farver;for(let k in FARVENAVN)if(hex(E[k])){if(k==='vej')F.vej=F.vej.map(v=>[...v.slice(0,3),E.vej]);else F[k]=E[k]}F.mk=hex(K.mfarve)?K.mfarve:ACC;F.rute=hex(P.rute.farve)?P.rute.farve:'#0064af';return F}
 const lum=h=>{let c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]},påFarve=h=>lum(h)>.22?'#231f20':'#ffffff';
-const FORM={a:{n:'Klassisk',h:1000},b:{n:'Kort øverst',h:760},c:{n:'Lodret fortælling',h:800}},KW=1280,ACC='#f58b1b';
+const FORM={a:{n:'Klassisk',h:1000},b:{n:'Kort øverst',h:760},c:{n:'Lodret fortælling',h:800},d:{n:'Oversigtskort',h:1000},e:{n:'Tidslinje',h:800},f:{n:'Kort med tekstboks',h:800}},KW=1280,ACC='#f58b1b';
 const SORT='#231f20';
 const mærke=(P,i)=>P.kort.mark==='bogstav'?(i<26?String.fromCharCode(65+i):String(i+1)):String(i+1);
 const harSted=s=>Number.isFinite(s.lat)&&Number.isFinite(s.lon);
@@ -122,94 +122,149 @@ const MDR=['januar','februar','marts','april','maj','juni','juli','august','sept
 const datoTekst=d=>{let m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||'');return m?+m[3]+'. '+MDR[m[2]-1]+' '+m[1]:''};
 const tidTekst=(d,t)=>[datoTekst(d),t?'kl. '+t.replace(':','.'):''].filter(Boolean).join(' ');
 
-/* ---------- CSS. {P} er fortællingens eget præfiks ---------- */
-function css(p,P,metode,iframe,n){let r='#'+p,lav=(f,s)=>Array.from({length:n+1},(_,i)=>f(i)).join(','),b=P.form==='b',maks=b?760:1000;
-return`${r}{all:revert;display:block;position:relative;container-type:inline-size;box-sizing:border-box;max-width:${iframe?'none':maks+'px'};margin:${iframe?0:'24px auto'};background:#f7efe3;color:#231f20;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;text-align:left;${iframe?'border:0;min-height:100vh;display:flex;flex-direction:column':'border:1px solid #dcd4c8;border-radius:9px'};overflow:hidden}
+/* ---------- Udseende ---------- */
+const SKRIFT={system:['Systemets skrift',"system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif"],arial:['Arial eller Helvetica','Helvetica,Arial,sans-serif'],georgia:['Georgia',"Georgia,'Times New Roman',serif"],arv:['Avisens egen skrift',''],egen:['Anden skrift','']};
+const UDSTD={skrift:'system',egen:'',str:1,rub:1,tekst:'#231f20',bund:'#f7efe3',flade:'#fcf9f4',boks:'#ffffff',bar:'#231f20',accent:'#f58b1b',knap:'#f58b1b',luft:'normal',maks:0,korth:'',hjoerne:9,kilde:'stop',numre:true,nav:true};
+const SKAB={sj:{n:'SJ',t:'Orange på creme som de andre værktøjer',u:{},stil:'lys',mark:'#f58b1b'},
+nyhed:{n:'Klassisk nyhed',t:'Hvid bund og blå knapper',u:{bund:'#ffffff',flade:'#f6f6f4',accent:'#0064af',knap:'#0064af'},stil:'lys',mark:'#0064af'},
+breaking:{n:'Breaking',t:'Rød bjælke og store rubrikker',u:{bund:'#ffffff',flade:'#f7f4f3',bar:'#b3121d',accent:'#231f20',knap:'#b3121d',rub:1.2,luft:'taet',hjoerne:0},stil:'graa',mark:'#b3121d'},
+reportage:{n:'Reportage',t:'Georgia, god luft og store billeder',u:{bund:'#fbfaf7',flade:'#f3f1ec',skrift:'georgia',accent:'#007365',knap:'#007365',bar:'#22302d',luft:'luftig',rub:1.2,str:1.1},stil:'lys',mark:'#007365'},
+historisk:{n:'Historisk fortælling',t:'Georgia på varm papirfarve',u:{bund:'#f3e8d2',flade:'#faf3e3',boks:'#fffaf0',skrift:'georgia',tekst:'#33261a',bar:'#4a3624',accent:'#8a4b1f',knap:'#8a4b1f',rub:1.1,hjoerne:3},stil:'almindelig',mark:'#8a4b1f'},
+minimal:{n:'Minimalistisk',t:'Hvidt, gråt og sort',u:{bund:'#ffffff',flade:'#ffffff',bar:'#ededed',accent:'#231f20',knap:'#231f20',hjoerne:0},stil:'minimal',mark:'#231f20'},
+moerk:{n:'Mørkt tema',t:'Mørk bund og mørkt kort',u:{bund:'#1f2023',flade:'#27282c',boks:'#34363b',tekst:'#f4ece0',bar:'#121315',accent:'#f58b1b',knap:'#f58b1b'},stil:'moerk',mark:'#f58b1b'}};
+const blend=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*t+parseInt(b.slice(i,i+2),16)*(1-t)).toString(16).padStart(2,'0')).join('');
+const kontrast=(a,b)=>{let x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+function udseendeAf(P){let U={...UDSTD,...P.ud},d=.72;while(d<1&&(kontrast(blend(U.tekst,U.bund,d),U.bund)<4.6||kontrast(blend(U.tekst,U.flade,d),U.flade)<4.6))d+=.04;U.dæmp=blend(U.tekst,U.bund,Math.min(1,d));U.kant=blend(U.tekst,U.bund,.16);U.hov=blend(U.accent,U.boks,.25);U.påKnap=påFarve(U.knap);U.påAcc=påFarve(U.accent);U.påBar=påFarve(U.bar);U.fam=U.skrift==='egen'?U.egen.replace(/[^\p{L}\d ,'-]/gu,'').trim()+(U.egen.trim()?',':'')+'sans-serif':SKRIFT[U.skrift][1];U.pad={taet:14,normal:18,luftig:26}[U.luft];return U}
+const korth=P=>+(P.ud.korth||0)||FORM[P.form].h;
+
+/* ---------- CSS. p er fortællingens eget præfiks ---------- */
+function css(p,P,metode,iframe,n){let r='#'+p,U=udseendeAf(P),lav=f=>Array.from({length:n+1},(_,i)=>f(i)).join(','),px=v=>Math.round(v*U.str*10)/10+'px',F=P.form,maks=U.maks||(F==='b'?760:1000),delt=F==='a'||F==='d',H=U.hjoerne,h2=Math.round(H*.78);
+return`${r}{all:revert;display:block;position:relative;container-type:inline-size;box-sizing:border-box;max-width:${iframe?'none':maks+'px'};margin:${iframe?0:'24px auto'};background:${U.bund};color:${U.tekst};font-size:16px;line-height:1.5;${U.fam?'font-family:'+U.fam+';':''}text-align:left;${iframe?'border:0;min-height:100vh;display:flex;flex-direction:column':`border:1px solid ${U.kant};border-radius:${H}px`};overflow:hidden}
 ${r} *:not(svg,svg *){all:revert;box-sizing:border-box;font-family:inherit}
 ${r} *:not(svg,svg *)::before,${r} *:not(svg,svg *)::after{content:none}
 ${r} li::marker{color:inherit;font-weight:inherit}
 ${r} svg{display:block!important;width:100%!important;height:auto!important;max-width:none!important;margin:0!important}
 ${metode==='klik'?`${r} .${p}r{display:block!important;position:absolute;left:0;top:0;width:1px;height:100%;margin:0;opacity:0;pointer-events:none;appearance:none}
-${r} .${p}r~* .${p}n{display:flex!important;flex-wrap:wrap;gap:6px;padding:10px;background:#231f20}
-${r} .${p}n label{display:block;padding:7px 13px;min-width:40px;text-align:center;background:#fff;color:#231f20;border-radius:7px;font-size:15px;font-weight:600;line-height:1.5;cursor:pointer}
-${r} .${p}n label:hover{background:#ffe3bf}
-${r} .${p}n .${p}a{background:${ACC};text-decoration:underline;text-underline-offset:3px}
-${r} .${p}r:focus-visible~* .${p}a{outline:3px solid #fff;outline-offset:2px}
+${r} .${p}r~* .${p}n{display:flex!important;flex-wrap:wrap;gap:6px;padding:10px;background:${U.bar}}
+${r} .${p}n label{display:block;padding:7px 13px;min-width:40px;text-align:center;background:${U.boks};color:${U.tekst};border-radius:${h2}px;font-size:15px;font-weight:600;line-height:1.5;cursor:pointer}
+${r} .${p}n label:hover{background:${U.hov}}
+${r} .${p}n .${p}a{background:${U.accent};color:${U.påAcc};text-decoration:underline;text-underline-offset:3px}
+${r} .${p}r:focus-visible~* .${p}a{outline:3px solid ${U.påBar==='#ffffff'?'#fff':U.tekst};outline-offset:2px}
 ${r} .${p}ps{display:grid;grid-template-columns:minmax(0,1fr)${iframe?';flex:1':''}}
-${r} .${p}r~.${p}ps>.${p}p{grid-area:1/1;visibility:hidden;opacity:0}
-${lav(i=>`${r}-r${i}:checked~.${p}ps>.${p}p${i}`)}{visibility:visible!important;opacity:1!important}
+${r} .${p}r~* .${p}p,${r} .${p}r~.${p}ps>.${p}p{grid-area:1/1;visibility:hidden;opacity:0}
+${lav(i=>`${r}-r${i}:checked~* .${p}p${i}`)}{visibility:visible!important;opacity:1!important}
 ${r} .${p}r~* .${p}h{display:block!important;position:absolute;width:44px;height:44px;transform:translate(-50%,-50%);border-radius:50%;cursor:pointer;font-size:0}
-${r} .${p}h:hover{box-shadow:0 0 0 3px #231f20}
-${r} .${p}r~* .${p}g{display:flex!important;justify-content:space-between;gap:8px;margin-top:auto;padding-top:6px}
-${r} .${p}g label{padding:10px 14px;border:1px solid #b9aea3;border-radius:7px;background:#fff;font-size:15px;font-weight:600;cursor:pointer}
-${r} .${p}g label:hover{background:#ffe3bf}
-${r} .${p}g .${p}f{margin-left:auto;background:${ACC};border-color:${ACC}}
-@media (prefers-reduced-motion:reduce){${r} .${p}p{transition:none}}`:`${r} .${p}d{display:block;border-top:1px solid #dcd4c8;background:#fcf9f4}
-${r} .${p}d>summary{display:flex;align-items:center;gap:10px;padding:12px 16px;font-weight:600;font-size:17px;cursor:pointer;list-style:none;background:#fff}
+${r} .${p}h:hover{box-shadow:0 0 0 3px ${SORT}}
+${r} .${p}r~* .${p}g{display:flex!important;justify-content:space-between;gap:8px;margin-top:${alleBilleder(P).length?0:'auto'};padding-top:6px}
+${r} .${p}g label{padding:10px 14px;border:1px solid ${blend(U.tekst,U.bund,.35)};border-radius:${h2}px;background:${U.boks};color:${U.tekst};font-size:15px;font-weight:600;cursor:pointer}
+${r} .${p}g label:hover{background:${U.hov};color:${U.tekst}}
+${r} .${p}g .${p}f{margin-left:auto;background:${U.knap};border-color:${U.knap};color:${U.påKnap}}
+${F==='d'?`${lav(i=>`${r}-r${i}:checked~* .${p}h${i}`)}{box-shadow:0 0 0 4px #fff,0 0 0 8px ${SORT}}
+${r} .${p}r:focus-visible~.${p}do{outline:3px solid ${U.tekst};outline-offset:-3px}`:''}
+${F==='e'?`${r} .${p}r~* .${p}ti{display:flex!important;gap:0;overflow-x:auto;background:${U.flade};border-bottom:1px solid ${U.kant};padding:6px}
+${r} .${p}ti label{display:block;flex:0 0 auto;max-width:210px;position:relative;padding:8px 12px 8px 30px;border-radius:${h2}px;font-size:15px;line-height:1.35;cursor:pointer}
+${r} .${p}ti label:hover{background:${U.hov}}
+${r} .${p}ti label::before{content:'';position:absolute;left:10px;top:13px;width:9px;height:9px;border-radius:50%;border:2px solid ${U.tekst};background:${U.boks}}
+${r} .${p}ti small{display:block;font-size:13px;color:${U.dæmp}}
+${r} .${p}ti b{display:block;font-weight:600}
+${lav(i=>`${r}-r${i}:checked~* .${p}ti${i}`)}{background:${U.boks};box-shadow:inset 0 0 0 2px ${U.accent}}
+${lav(i=>`${r}-r${i}:checked~* .${p}ti${i}::before`)}{background:${U.accent}}
+${lav(i=>`${r}-r${i}:focus-visible~* .${p}ti${i}`)}{outline:3px solid ${U.tekst};outline-offset:-2px}`:''}
+@media (prefers-reduced-motion:reduce){${r} .${p}p{transition:none!important}}`:`${r} .${p}d{display:block;border-top:1px solid ${U.kant};background:${U.flade}}
+${r} .${p}d>summary{display:flex;align-items:center;gap:10px;padding:12px 16px;font-weight:600;font-size:17px;cursor:pointer;list-style:none;background:${U.boks};color:${U.tekst}}
 ${r} .${p}d>summary::-webkit-details-marker{display:none}
 ${r} .${p}d>summary::after{content:'Vis';margin-left:auto;font-size:14px;text-decoration:underline}
 ${r} .${p}d[open]>summary::after{content:'Skjul'}
-${r} .${p}d>summary:hover{background:#ffe3bf}
-${r} .${p}d>summary:focus-visible{outline:3px solid #231f20;outline-offset:-3px}
-${r} .${p}i{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid #231f20;background:${ACC};text-align:center;line-height:26px;font-size:15px}`}
+${r} .${p}d>summary:hover{background:${U.hov}}
+${r} .${p}d>summary:focus-visible{outline:3px solid ${U.tekst};outline-offset:-3px}
+${r} .${p}d>summary small{font-size:14px;font-weight:400;color:${U.dæmp}}
+${r} .${p}i{flex:none;min-width:30px;height:30px;padding:0 4px;border-radius:15px;border:2px solid ${SORT};background:${U.accent};color:${U.påAcc};text-align:center;line-height:26px;font-size:15px}`}
 ${r} .${p}p{display:flex;flex-direction:column;min-width:0;transition:opacity .25s}
-${r} .${p}j{display:flex;flex-direction:column;flex:1}
-${r} .${p}u{display:block;background:#fcf9f4}
+${r} .${p}j{display:flex;flex-direction:column;flex:1;min-width:0}
+${r} .${p}u{display:block;background:${U.flade}}
 ${r} .${p}k{display:block;position:relative;margin:0;overflow:hidden}
-${r} .${p}c{display:block;padding:5px 12px;font-size:12px;line-height:1.5;color:#5f5852}
-${r} .${p}c a{color:#5f5852}
-${r} .${p}b{display:flex;flex-direction:column;flex:1;padding:18px;min-width:0;overflow-wrap:anywhere}
-${r} .${p}o{display:block;margin:0 0 4px;font-size:14px;font-weight:600;color:#5f5852}
-${r} .${p}t{display:block;margin:0 0 10px;font-size:26px;line-height:1.2;font-weight:700;letter-spacing:-.4px}
-${r} .${p}x{display:block;margin:0 0 12px;font-size:17px;line-height:1.55}
-${r} .${p}w{font-size:19px;line-height:1.45}
-${r} .${p}l{display:block;margin:0 0 12px;padding-left:24px;font-size:17px;line-height:1.55}
-${r} .${p}b a{color:#231f20;text-decoration:underline}
-${r} .${p}e{display:block;margin:0 0 12px;padding:12px 14px;background:#fff;border:1px solid #dcd4c8;border-radius:7px}
+${r} .${p}c{display:block;padding:5px 12px;font-size:12px;line-height:1.5;color:${U.dæmp}}
+${r} .${p}c a{color:${U.dæmp}}
+${r} .${p}b{display:flex;flex-direction:column;flex:1;padding:${U.pad}px;min-width:0;overflow-wrap:anywhere}
+${r} .${p}o{display:block;margin:0 0 4px;font-size:${px(14)};font-weight:600;color:${U.dæmp}}
+${r} .${p}t{display:block;margin:0 0 10px;font-size:${px(26*U.rub)};line-height:1.2;font-weight:700;letter-spacing:-.4px}
+${r} .${p}x{display:block;margin:0 0 12px;font-size:${px(17)};line-height:1.55}
+${r} .${p}w{font-size:${px(19)};line-height:1.45}
+${r} .${p}l{display:block;margin:0 0 12px;padding-left:24px;font-size:${px(17)};line-height:1.55}
+${r} .${p}b a{color:${U.tekst};text-decoration:underline}
+${r} .${p}e{display:block;margin:0 0 12px;padding:12px 14px;background:${U.boks};border:1px solid ${U.kant};border-radius:${h2}px}
 ${r} .${p}e>:last-child{margin-bottom:0}
-${r} .${p}v{display:block;margin:0 0 14px;padding:2px 0 2px 14px;border-left:4px solid ${ACC};font-size:19px;line-height:1.45}
-${r} .${p}v cite{display:block;margin-top:4px;font-size:14px;font-style:normal;color:#5f5852}
-${r} .${p}s{display:block;margin:0 0 10px;font-size:13px;line-height:1.5;color:#5f5852}
-${b?'':`@container (min-width:640px){${r} .${p}j{display:grid;grid-template-columns:minmax(0,58fr) minmax(0,42fr)}${r} .${p}j>.${p}b:only-child{grid-column:1/-1}${r} .${p}b{padding:22px}}`}
+${r} .${p}v{display:block;margin:0 0 14px;padding:2px 0 2px 14px;border-left:4px solid ${U.accent};font-size:${px(19)};line-height:1.45}
+${r} .${p}v cite{display:block;margin-top:4px;font-size:${px(14)};font-style:normal;color:${U.dæmp}}
+${r} .${p}s{display:block;margin:0 0 10px;font-size:${px(13)};line-height:1.5;color:${U.dæmp}}
+${r} .${p}fi{display:block;margin:0 0 14px;min-width:0}
+${r} .${p}fi img,${r} .${p}fi video,${r} .${p}fi iframe{display:block;width:100%;height:auto;max-width:100%;border:0;border-radius:${Math.min(H,6)}px;background:${U.kant}}
+${r} .${p}fi iframe,${r} .${p}fi video{aspect-ratio:16/9}
+${r} .${p}fi audio{display:block;width:100%}
+${r} .${p}fi figcaption{display:block;margin-top:5px;font-size:${px(13)};line-height:1.45;color:${U.dæmp}}
+${r} .${p}ga{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 0 14px;padding-bottom:4px}
+${r} .${p}ga .${p}fi{flex:0 0 auto;max-width:88%;margin:0;scroll-snap-align:start}
+${r} .${p}ga .${p}fi img{width:auto;height:clamp(180px,34cqi,330px);object-fit:cover}
+${r} .${p}ga figcaption{width:0;min-width:100%}
+${r} .${p}ga:focus-visible{outline:3px solid ${U.tekst};outline-offset:2px}
+${delt?`@container (min-width:640px){${r} .${p}j{display:grid;grid-template-columns:minmax(0,58fr) minmax(0,42fr)}${r} .${p}j>.${p}b:only-child{grid-column:1/-1}${r} .${p}b{padding:${U.pad+4}px}}`:''}
+${F==='d'&&metode==='klik'?`${r} .${p}do{display:block}@container (min-width:640px){${r} .${p}do{display:grid;grid-template-columns:minmax(0,58fr) minmax(0,42fr)${iframe?';flex:1':''}}${r} .${p}do .${p}j{display:flex}}`:''}
+${F==='e'&&metode==='klik'?`@container (min-width:640px){${r} .${p}do{display:grid;grid-template-columns:minmax(0,31fr) minmax(0,69fr)${iframe?';flex:1':''}}${r} .${p}r~* .${p}ti{display:block!important;border-bottom:0;border-right:1px solid ${U.kant};overflow:visible;padding:8px}${r} .${p}ti label{max-width:none}${r} .${p}ti label:not(:last-child)::after{content:'';position:absolute;left:15px;top:28px;bottom:-12px;width:2px;background:${U.kant}}}`:''}
+${F==='f'?`@container (min-width:640px){${r} .${p}j{display:grid}${r} .${p}j>*{grid-area:1/1;min-width:0}${r} .${p}c{max-width:50%}${r} .${p}u~.${p}b{align-self:start;position:relative;z-index:1;justify-self:end;width:43%;margin:18px;padding:${U.pad}px;background:${U.bund};border:1px solid ${U.kant};border-radius:${H}px}}`:''}
 @container (max-width:480px){${r} .${p}m{transform:scale(1.5)}${r} text.${p}y{font-size:50px}${r} text.${p}q{font-size:44px}${r} text.${p}z{display:none}}`.replace(/\n/g,'')}
 
 /* ---------- Fortællingen. Metode: klik, fold eller statisk ---------- */
 /* Skjuler knapper, hvis CMS'et fjerner CSS-blokken. Attributten hidden kan ikke bruges: sider med Tailwind tvinger den skjult med !important i et @layer, og det slår al anden CSS */
 const SK='style="display:none"';
 const nytPræfiks=()=>'ks'+Array.from(crypto.getRandomValues(new Uint8Array(4)),b=>(b%36).toString(36)).join('');
-function fortælling(P,{metode,iframe=false,p=nytPræfiks()}){let S=P.stop.filter(s=>!s.skjult),n=S.length,h=FORM[P.form].h,stat=metode==='statisk';
-let F="float:none;font-style:normal;text-transform:none;letter-spacing:normal;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#231f20;",STIL={o:'margin:0 0 4px;font-size:14px;line-height:1.5;font-weight:600;color:#5f5852',t:'margin:0 0 10px;font-size:26px;line-height:1.2;font-weight:700',x:'margin:0 0 12px;font-size:17px;line-height:1.55',w:'margin:0 0 12px;font-size:19px;line-height:1.45',l:'margin:0 0 12px;padding-left:24px;font-size:17px;line-height:1.55',s:'margin:0 0 10px;font-size:13px;line-height:1.5;color:#5f5852',v:'display:block;margin:0 0 14px;padding:2px 0 2px 14px;border:0;border-left:4px solid '+ACC+';font-size:19px;line-height:1.45',e:'display:block;margin:0 0 12px;padding:12px 14px 2px;background:#fff;border:1px solid #dcd4c8;border-radius:7px'};
-let el=(tag,k,ind)=>'<'+tag+(stat?' style="'+F+STIL[k.at(-1)]+'"':' class="'+[...k].map(c=>p+c).join(' ')+'"')+'>'+ind+'</'+tag+'>';
+function fortælling(P,{metode,iframe=false,p=nytPræfiks()}){let S=synligeStop(P),n=S.length,h=korth(P),stat=metode==='statisk',F=P.form,U=udseendeAf(P),klik=metode==='klik';
+let px=v=>Math.round(v*U.str*10)/10+'px',B0='float:none;font-style:normal;text-transform:none;letter-spacing:normal;'+(U.fam?'font-family:'+U.fam.replaceAll('"',"'")+';':'')+'color:'+U.tekst+';',STIL={o:'margin:0 0 4px;font-size:'+px(14)+';line-height:1.5;font-weight:600;color:'+U.dæmp,t:'margin:0 0 10px;font-size:'+px(26*U.rub)+';line-height:1.2;font-weight:700',x:'margin:0 0 12px;font-size:'+px(17)+';line-height:1.55',w:'margin:0 0 12px;font-size:'+px(19)+';line-height:1.45',l:'margin:0 0 12px;padding-left:24px;font-size:'+px(17)+';line-height:1.55',s:'margin:0 0 10px;font-size:'+px(13)+';line-height:1.5;color:'+U.dæmp,v:'display:block;margin:0 0 14px;padding:2px 0 2px 14px;border:0;border-left:4px solid '+U.accent+';font-size:'+px(19)+';line-height:1.45',e:'display:block;margin:0 0 12px;padding:12px 14px 2px;background:'+U.boks+';border:1px solid '+U.kant+';border-radius:7px'};
+let el=(tag,k,ind)=>'<'+tag+(stat?' style="'+B0+STIL[k.at(-1)]+'"':' class="'+[...k].map(c=>p+c).join(' ')+'"')+'>'+ind+'</'+tag+'>';
 let tekst=t=>rig(t,a=>el('p','x',a),l=>el('ul','l',l.map(a=>'<li>'+a+'</li>').join(''))),lille=t=>t?el('p','s',t):'';
 let navnAf=s=>s.sted||s.rubrik||'Uden navn';
+/* Billeder, video og lyd */
+let figur=(ind,under)=>'<figure'+(stat?' style="display:block;float:none;margin:0 0 14px;padding:0"':' class="'+p+'fi"')+'>'+ind+(under?'<figcaption'+(stat?' style="'+B0+'margin:5px 0 0;font-size:'+px(13)+';line-height:1.45;color:'+U.dæmp+'"':'')+'>'+under+'</figcaption>':'')+'</figure>',ms=stat?'display:block;width:100%;height:auto;max-width:100%;margin:0;':'';
+let billede=b=>{let k=billedKilde(b,P);if(!k)return'';let st=ms+(k.ekstern&&k.a?'aspect-ratio:'+k.a.toFixed(4)+';object-fit:cover;object-position:'+Math.round(b.fokus[0]*100)+'% '+Math.round(b.fokus[1]*100)+'%;':'');return figur('<img src="'+esc(k.src)+'" alt="'+(b.pynt?'':esc(b.alt))+'"'+(k.w?' width="'+k.w+'" height="'+k.h+'"':'')+' loading="lazy"'+(st?' style="'+st+'"':'')+'>',[b.tekst?linjeTekst(b.tekst):'',b.foto?'Foto: '+esc(b.foto):''].filter(Boolean).join(' '))};
+let billeder=o=>{let l=o.billeder.map(billede).filter(Boolean);return l.length>1&&!stat?'<div class="'+p+'ga" tabindex="0" role="group" aria-label="'+l.length+' billeder">'+l.join('')+'</div>':l.join('')};
+let medie=s=>{let v=httpsLink(s.video),a=httpsLink(s.lyd),y=v&&indlejretVideo(v),ud='';if(y)ud+=P.medie.embeds&&!iframe?figur('<iframe src="'+esc(y.src)+'" title="Video fra '+y.n+'" loading="lazy" allowfullscreen'+(stat?' style="display:block;width:100%;aspect-ratio:16/9;border:0"':'')+'></iframe>',''):el('p','x','<a href="'+esc(v)+'">Se videoen på '+y.n+'</a>');else if(v)ud+=figur('<video controls preload="metadata" playsinline src="'+esc(v)+'"'+(stat?' style="display:block;width:100%"':'')+'></video>','');if(a)ud+=figur('<audio controls preload="none" src="'+esc(a)+'"'+(stat?' style="display:block;width:100%"':'')+'></audio>','');return ud};
 let note=rutenote(P),kredit=grov=>'<a href="https://www.openstreetmap.org/copyright">'+KILDE+'</a>'+(grov?', bynavne: <a href="https://www.geonames.org/">GeoNames</a>':'')+(note?'. '+note:'');
-let kortDel=i=>{let u,navn;if(i<0){if(!S.some(harSted))return'';u=oversigtUdsnit(P,h);navn='Kort over alle stop: '+S.map((s,j)=>j+1+'. '+navnAf(s)).join(', ')}else{if(!harSted(S[i]))return'';u=udsnit(S[i]);navn='Kort over stop '+(i+1)+': '+navnAf(S[i])}
-let k=kortSVG(P,u,i<0?null:i,p,navn,h),kred=kredit(k.grov);if(stat)return k.svg.replace('display:block;width:100%;height:auto','display:block!important;width:100%!important;height:auto!important;max-width:none!important;float:none')+'<p style="'+F+'margin:0;padding:5px 12px;font-size:12px;line-height:1.5;color:#5f5852">'+kred+'</p>';
-let hit=metode==='klik'?k.pkt.filter(q=>q.i!==i&&q.x>0&&q.x<100&&q.y>0&&q.y<100).map(q=>'<label for="'+p+'-r'+(q.i+1)+'" class="'+p+'h" style="display:none;left:'+q.x.toFixed(1)+'%;top:'+q.y.toFixed(1)+'%" title="'+esc(navnAf(S[q.i]))+'">'+mærke(P,q.i)+'</label>').join(''):'';
+/* fast: ét kort, hvor alle markører kan klikkes (oversigtskortet) */
+let kortDel=(i,fast)=>{let u,navn;if(i<0){if(!S.some(harSted))return'';u=oversigtUdsnit(P,h);navn='Kort over alle stop: '+S.map((s,j)=>mærke(P,j)+'. '+navnAf(s)).join(', ')}else{if(!harSted(S[i]))return'';u=udsnit(S[i]);navn='Kort over stop '+(i+1)+': '+navnAf(S[i])}
+/* Tekstboksen dækker højre side. Derfor rykkes stedet til venstre, medmindre udsnittet er valgt i hånden */if(F==='f'&&!stat&&!(i<0?P.midte:S[i].midte)){let b=u.b*(i<0?1.55:1);u={...u,b,x:u.x+b*.215}}
+let k=kortSVG(P,u,i<0?null:i,p,navn,h),kred=kredit(k.grov);if(stat)return k.svg.replace('display:block;width:100%;height:auto','display:block!important;width:100%!important;height:auto!important;max-width:none!important;float:none')+'<p style="'+B0+'margin:0;padding:5px 12px;font-size:12px;line-height:1.5;color:'+U.dæmp+'">'+kred+'</p>';
+let hit=klik?k.pkt.filter(q=>q.i!==i&&q.x>0&&q.x<100&&q.y>0&&q.y<100).map(q=>'<label for="'+p+'-r'+(q.i+1)+'" class="'+p+'h'+(fast?' '+p+'h'+(q.i+1):'')+'" style="display:none;left:'+q.x.toFixed(1)+'%;top:'+q.y.toFixed(1)+'%" title="'+esc(navnAf(S[q.i]))+'">'+mærke(P,q.i)+'</label>').join(''):'';
 return'<div class="'+p+'u"><div class="'+p+'k">'+k.svg+hit+'</div><small class="'+p+'c">'+kred+'</small></div>'};
-let intro=()=>(P.over?el('p','o',esc(P.over)):'')+(P.titel?el('h2','t',esc(P.titel)):'')+(P.manchet?el('p',stat?'w':'xw',linjeTekst(P.manchet)):'')+tekst(P.tekst)+(!stat&&n?'<ol class="'+p+'l">'+S.map(s=>'<li>'+esc(navnAf(s))+'</li>').join('')+'</ol>':'')+lille([P.forfatter?'Af '+esc(P.forfatter):'',datoTekst(P.dato)].filter(Boolean).join(', '))+lille(P.kilde?'Kilde: '+linjeTekst(P.kilde):'');
-let stop=(s,i)=>{let tid=tidTekst(s.dato,s.tid),l=godtLink(s.link||'');return el('p','o',metode==='fold'?'Stop '+(i+1)+' af '+n:'Stop '+(i+1)+' af '+n+(s.sted?': '+esc(s.sted):''))+lille([tid,slørR(s)?'':esc(s.adresse)].filter(Boolean).join(' · '))+(slørR(s)?lille('Placeringen er sløret. Stedet ligger et sted i cirklen.'):s.praec==='omtrent'?lille('Placeringen er omtrentlig.'):'')+(s.over?el('p','o',esc(s.over)):'')+(s.rubrik?el('h3','t',esc(s.rubrik)):'')+tekst(s.tekst)+(s.citat?el('blockquote','v','»'+linjeTekst(s.citat)+'«'+(s.citatperson?'<cite'+(stat?' style="display:block;font-size:14px;font-style:normal;color:#5f5852"':'')+'>'+esc(s.citatperson)+'</cite>':'')):'')+(s.fakta?el('div','e',(stat?'<strong style="'+F+'display:block;font-size:16px;margin:0 0 6px">Fakta</strong>':el('p','o','Fakta'))+tekst(s.fakta)):'')+(l?el('p','x','<a href="'+esc(l)+'">'+esc(s.linktekst||new URL(l).hostname||l)+'</a>'):'')+lille(s.kilde?'Kilde: '+linjeTekst(s.kilde):'')};
-let slut=P.slut?tekst(P.slut):'',aria='aria-label="'+esc(P.titel||'Geografisk fortælling')+'"';
-if(stat){let B=x=>x?'<div style="display:block;float:none;border:0;margin:0;padding:18px 18px 10px">'+x+'</div>':'';
-return'<section '+aria+' style="display:block;padding:0;max-width:'+(iframe?'none':'700px')+';margin:'+(iframe?0:'24px auto')+';background:#f7efe3;'+(iframe?'border:0':'border:1px solid #dcd4c8;border-radius:9px')+';overflow:hidden">'+B(intro())+kortDel(-1)+S.map((s,i)=>'<div style="display:block;float:none;margin:0;padding:0;border:0;border-top:1px solid #dcd4c8">'+kortDel(i)+B(stop(s,i)+(i===n-1?slut:''))+'</div>').join('')+'</section>'}
+let kilde=(s,k)=>U.kilde==='stop'&&k?lille('Kilde: '+linjeTekst(k)):'',kilder=()=>{if(U.kilde!=='slut')return'';let l=[P.kilde?linjeTekst(P.kilde):'',...S.filter(s=>s.kilde).map(s=>esc(navnAf(s))+': '+linjeTekst(s.kilde))].filter(Boolean);return l.length?lille('Kilder: '+l.join('. ')):''};
+let intro=()=>(P.over?el('p','o',esc(P.over)):'')+(P.titel?el('h2','t',esc(P.titel)):'')+billeder(P)+(P.manchet?el('p',stat?'w':'xw',linjeTekst(P.manchet)):'')+tekst(P.tekst)+(!stat&&n&&F!=='e'?'<ol class="'+p+'l">'+S.map(s=>'<li>'+esc(navnAf(s))+'</li>').join('')+'</ol>':'')+lille([P.forfatter?'Af '+esc(P.forfatter):'',datoTekst(P.dato)].filter(Boolean).join(', '))+kilde(P,P.kilde);
+let stop=(s,i)=>{let tid=tidTekst(s.dato,s.tid),l=godtLink(s.link||'');return el('p','o',metode==='fold'?'Stop '+(i+1)+' af '+n:'Stop '+(i+1)+' af '+n+(s.sted?': '+esc(s.sted):''))+lille([tid,slørR(s)?'':esc(s.adresse)].filter(Boolean).join(' · '))+(slørR(s)?lille('Placeringen er sløret. Stedet ligger et sted i cirklen.'):s.praec==='omtrent'?lille('Placeringen er omtrentlig.'):'')+(s.over?el('p','o',esc(s.over)):'')+(s.rubrik?el('h3','t',esc(s.rubrik)):'')+billeder(s)+tekst(s.tekst)+medie(s)+(s.citat?el('blockquote','v','»'+linjeTekst(s.citat)+'«'+(s.citatperson?'<cite'+(stat?' style="display:block;font-size:14px;font-style:normal;color:'+U.dæmp+'"':'')+'>'+esc(s.citatperson)+'</cite>':'')):'')+(s.fakta?el('div','e',(stat?'<strong style="'+B0+'display:block;font-size:16px;margin:0 0 6px">Fakta</strong>':el('p','o','Fakta'))+tekst(s.fakta)):'')+(l?el('p','x','<a href="'+esc(l)+'">'+esc(s.linktekst||new URL(l).hostname||l)+'</a>'):'')+kilde(s,s.kilde)+(i===n-1?(P.slut?tekst(P.slut):'')+kilder():'')};
+let aria='aria-label="'+esc(P.titel||'Geografisk fortælling')+'"';
+if(stat){let B=x=>x?'<div style="display:block;float:none;border:0;margin:0;padding:'+U.pad+'px '+U.pad+'px 10px">'+x+'</div>':'';
+return'<section '+aria+' style="display:block;padding:0;max-width:'+(iframe?'none':(U.maks||700)+'px')+';margin:'+(iframe?0:'24px auto')+';background:'+U.bund+';'+(iframe?'border:0':'border:1px solid '+U.kant+';border-radius:'+U.hjoerne+'px')+';overflow:hidden">'+B(intro())+kortDel(-1)+S.map((s,i)=>'<div style="display:block;float:none;margin:0;padding:0;border:0;border-top:1px solid '+U.kant+'">'+kortDel(i)+B(stop(s,i))+'</div>').join('')+'</section>'}
 let stil='<style>'+css(p,P,metode,iframe,n)+'</style>',hoved='<section id="'+p+'" '+aria+'>'+stil;
-if(metode==='fold')return hoved+'<div class="'+p+'p"><div class="'+p+'j">'+kortDel(-1)+'<div class="'+p+'b">'+intro()+'</div></div></div>'+S.map((s,i)=>'<details class="'+p+'d" name="'+p+'-d"'+(i?'':' open')+'><summary><span class="'+p+'i">'+mærke(P,i)+'</span> '+esc(navnAf(s))+'</summary><div class="'+p+'p"><div class="'+p+'j">'+kortDel(i)+'<div class="'+p+'b">'+stop(s,i)+(i===n-1?slut:'')+'</div></div></div></details>').join('')+'</section>';
-let til=(i,t,k='')=>'<label for="'+p+'-r'+i+'"'+(k?' class="'+p+k+'"':'')+'>'+t+'</label>',numre=a=>'<div '+SK+' class="'+p+'n">'+Array.from({length:n+1},(_,i)=>til(i,i?mærke(P,i-1):'Oversigt',i===a?'a':'')).join('')+'</div>';
-let panel=(i,kort,ind,nav)=>'<div class="'+p+'p '+p+'p'+i+'">'+(n?numre(i):'')+'<div class="'+p+'j">'+kort+'<div class="'+p+'b">'+ind+(nav?'<div '+SK+' class="'+p+'g">'+nav+'</div>':'')+'</div></div></div>';
-return hoved+Array.from({length:n+1},(_,i)=>'<input '+SK+' type="radio" name="'+p+'-v" id="'+p+'-r'+i+'" class="'+p+'r" aria-label="'+(i?'Stop '+i+': '+esc(navnAf(S[i-1])):'Oversigt')+'"'+(i?'':' checked')+'>').join('')+'<div class="'+p+'ps">'+panel(0,kortDel(-1),intro(),n?til(1,'Start turen','f'):'')+S.map((s,i)=>panel(i+1,kortDel(i),stop(s,i)+(i===n-1?slut:''),til(i,i?'Forrige':'Oversigt')+til((i+2)%(n+1),i===n-1?'Til oversigten':'Næste','f'))).join('')+'</div></section>'}
-const helSide=(t,k,ramme)=>'<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(t||'Geografisk fortælling')+'</title>'+(ramme?'<base target="_blank">':'')+'</head><body style="margin:0;background:#f7efe3">'+k+'</body></html>';
+if(metode==='fold')return hoved+'<div class="'+p+'p"><div class="'+p+'j">'+kortDel(-1)+'<div class="'+p+'b">'+intro()+'</div></div></div>'+S.map((s,i)=>'<details class="'+p+'d" name="'+p+'-d"'+(i?'':' open')+'><summary><span class="'+p+'i">'+mærke(P,i)+'</span> '+(F==='e'&&(s.dato||s.tid)?'<small>'+tidTekst(s.dato,s.tid)+'</small> ':'')+esc(navnAf(s))+'</summary><div class="'+p+'p"><div class="'+p+'j">'+(F==='d'?'':kortDel(i))+'<div class="'+p+'b">'+stop(s,i)+'</div></div></div></details>').join('')+'</section>';
+let til=(i,t,k='')=>'<label for="'+p+'-r'+i+'"'+(k?' class="'+p+k+'"':'')+'>'+t+'</label>',numre=a=>n&&U.numre&&F!=='e'?'<div '+SK+' class="'+p+'n">'+Array.from({length:n+1},(_,i)=>til(i,i?mærke(P,i-1):'Oversigt',i===a?'a':'')).join('')+'</div>':'';
+let panel=(i,kort,ind,nav)=>'<div class="'+p+'p '+p+'p'+i+'">'+numre(i)+'<div class="'+p+'j">'+kort+'<div class="'+p+'b">'+ind+(nav&&U.nav?'<div '+SK+' class="'+p+'g">'+nav+'</div>':'')+'</div></div></div>';
+let ps='<div class="'+p+'ps">'+panel(0,F==='d'?'':kortDel(-1),intro(),n?til(1,'Start turen','f'):'')+S.map((s,i)=>panel(i+1,F==='d'?'':kortDel(i),stop(s,i),til(i,i?'Forrige':'Oversigt')+til((i+2)%(n+1),i===n-1?'Til oversigten':'Næste','f'))).join('')+'</div>';
+if(F==='d')ps='<div class="'+p+'do">'+kortDel(-1,true)+ps+'</div>';
+if(F==='e')ps='<div class="'+p+'do"><div '+SK+' class="'+p+'ti">'+(n?til(0,'<b>Oversigt</b>','ti0'):'')+S.map((s,i)=>til(i+1,'<small>'+(tidTekst(s.dato,s.tid)||'Stop '+mærke(P,i))+'</small><b>'+esc(navnAf(s))+'</b>','ti'+(i+1))).join('')+'</div>'+ps+'</div>';
+return hoved+Array.from({length:n+1},(_,i)=>'<input '+SK+' type="radio" name="'+p+'-v" id="'+p+'-r'+i+'" class="'+p+'r" aria-label="'+(i?'Stop '+i+': '+esc(navnAf(S[i-1])):'Oversigt')+'"'+(i?'':' checked')+'>').join('')+ps+'</section>'}
+const helSide=(t,k,ramme,bund='#f7efe3')=>'<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(t||'Geografisk fortælling')+'</title>'+(ramme?'<base target="_blank">':'')+'</head><body style="margin:0;background:'+bund+'">'+k+'</body></html>';
 const iframeKode=(t,side,h)=>'<iframe title="'+esc(t||'Geografisk fortælling')+'" width="100%" height="'+h.smal+'" loading="lazy" style="display:block;width:100%;height:'+h.smal+'px;height:clamp('+Math.min(h.bred,h.smal)+'px,(700px - 100vw)*999,'+Math.max(h.bred,h.smal)+'px);border:0" sandbox="allow-popups allow-popups-to-escape-sandbox" srcdoc="'+esc(side)+'"></iframe>';
 
 /* ---------- Kontrol af den færdige kode ---------- */
-function kontrol(kode,P){let fejl=[],adv=[],doc=new DOMParser().parseFromString(kode,'text/html'),docs=[doc];for(let f of doc.querySelectorAll('iframe[srcdoc]'))docs.push(new DOMParser().parseFromString(f.getAttribute('srcdoc'),'text/html'));
+function kontrol(kode,P){let ude=new Map,fejl=[],adv=[],doc=new DOMParser().parseFromString(kode,'text/html'),docs=[doc];for(let f of doc.querySelectorAll('iframe[srcdoc]'))docs.push(new DOMParser().parseFromString(f.getAttribute('srcdoc'),'text/html'));
 for(let d of docs){if(d.querySelector('script'))fejl.push('Koden indeholder et script.');let ids=new Set;for(let e of d.querySelectorAll('*')){for(let a of e.attributes){if(/^on/i.test(a.name))fejl.push('Koden indeholder en event handler: '+a.name);if(/^\s*(javascript|vbscript):/i.test(a.value))fejl.push('Koden indeholder et JavaScript-link.')}if(e.id){if(ids.has(e.id))fejl.push('ID bruges to gange: '+e.id);ids.add(e.id)}
-if(e.matches('link,object,embed,img[src^="http"],source,video,audio,iframe[src]'))fejl.push('Koden henter noget udefra: '+e.localName)}for(let s of d.querySelectorAll('style'))if(/@import|url\(/i.test(s.textContent))fejl.push('CSS\'en henter noget udefra.')}
+if(e.matches('link,object,embed,source,track'))fejl.push('Koden henter noget udefra: '+e.localName);if(e.matches('[src]')){let u=e.getAttribute('src'),h='';if(!/^data:image\/(jpeg|png|webp);base64,/.test(u)){try{let x=new URL(u);if(x.protocol==='https:')h=x.hostname}catch{}if(!h)fejl.push('Adressen til et medie er ugyldig.');else ude.set(h,(ude.get(h)||0)+1);if(e.localName==='iframe')adv.push('En video fra '+h+' kræver JavaScript i afspilleren og sender oplysninger om læseren dertil. CMS\'et kan også fjerne den.')}}}for(let s of d.querySelectorAll('style'))if(/@import|url\(/i.test(s.textContent))fejl.push('CSS\'en henter noget udefra.')}
 if(docs.at(-1).querySelector('svg')&&!docs.at(-1).body.textContent.includes(KILDE))fejl.push('Kortkrediteringen mangler.');
-let kb=new Blob([kode]).size/1000;if(kb>150)adv.push('Koden fylder mere end 150 kB. Zoom ind på de stop, der viser et stort område, eller slå mindre stednavne fra.');
-return{fejl:[...new Set(fejl)],adv,kb,tegn:kode.length}}
+for(let[h,a]of ude)adv.push(a+' medie'+(a>1?'r':'')+' hentes fra '+h+'. De skal blive liggende der.');let kb=new Blob([kode]).size/1000,bk=0;for(let d of docs)for(let m of d.querySelectorAll('img[src^="data:"]'))bk+=m.getAttribute('src').length/1000;if(bk>600)adv.push('Billederne fylder '+Math.round(bk)+' kB af koden. Vælg mindre billeder under Medier, hvis CMS\'et ikke tager imod den.');if(kb-bk>150)adv.push('Kort og tekst fylder mere end 150 kB. Zoom ind på de stop, der viser et stort område, eller slå mindre stednavne fra.');
+return{fejl:[...new Set(fejl)],adv:[...new Set(adv)],kb,bk,ude:ude.size,tegn:kode.length}}
 function mangler(P){let fejl=[],adv=[],S=P.stop.filter(s=>!s.skjult),før={};if(!P.titel.trim())fejl.push({t:'Fortællingen mangler en rubrik.',i:-1});if(!S.length)fejl.push({t:'Der er ingen synlige stop.',i:-1});
 S.forEach((s,j)=>{let i=P.stop.indexOf(s),n='Stop '+(j+1)+(s.sted?' ('+s.sted+')':'');if(!harSted(s))fejl.push({t:n+' mangler en placering på kortet.',i});else{let k=s.lat.toFixed(5)+','+s.lon.toFixed(5);if(k in før)adv.push({t:n+' ligger præcis samme sted som stop '+(før[k]+1)+'.',i});før[k]??=j;if(!detaljeret(...xy(s))&&!kommuneDetalje(s))adv.push({t:n+' ligger uden for det detaljerede kort. Her vises kun omrids.',i})}
 if(!s.rubrik.trim())adv.push({t:n+' mangler en rubrik.',i});if(!s.tekst.trim()&&!s.fakta.trim()&&!s.citat.trim())adv.push({t:n+' har ingen tekst.',i});if(slørR(s)&&harSted(s)){let alt=fold([s.sted,s.over,s.rubrik,s.tekst,s.fakta,s.citat,s.kilde,s.linktekst,s.link,P.titel,P.over,P.manchet,P.tekst,P.slut].join(' ')),a=fold((s.adresse||'').split(',')[0].trim()),vej=a.replace(/\s+\d+\s*[a-z]?$/,'');if(a&&(alt.includes(a)||vej.length>4&&alt.includes(vej)))fejl.push({t:n+' er sløret, men vejen eller adressen står i teksten.',i});for(let o of S)if(o!==s&&harSted(o)&&!slørR(o)&&Math.hypot(xy(o)[0]-xy(s)[0],xy(o)[1]-xy(s)[1])<150)fejl.push({t:n+' er sløret, men stop '+(S.indexOf(o)+1)+' viser næsten samme sted præcist.',i});for(let t of P.tegn)if(tegnPunkter(t).some(q=>Math.hypot(q[0]-xy(s)[0],q[1]-xy(s)[1])<150)||t.t==='cirkel'&&t.l[0]&&Math.hypot(PROJ.frem(t.l[0])[0]-xy(s)[0],PROJ.frem(t.l[0])[1]-xy(s)[1])<150)fejl.push({t:n+' er sløret, men en tegning peger på det præcise sted.',i});for(let o of[s,S[j+1]])if(o&&o.bane.some(q=>Math.hypot(PROJ.frem(q)[0]-xy(s)[0],PROJ.frem(q)[1]-xy(s)[1])<150)&&(o.vej||P.rute.type)==='manuel')fejl.push({t:n+' er sløret, men den tegnede rute går forbi det præcise sted.',i})}
-if(s.link.trim()&&!godtLink(s.link))fejl.push({t:n+' har et ugyldigt link.',i});if(s.citat.trim()&&!s.citatperson.trim())adv.push({t:n+' har et citat uden person.',i})});for(let b of ben(P))if(b.fejl)fejl.push({t:'Vejen til stop '+(b.i+1)+' mangler. '+b.fejl,i:P.stop.indexOf(b.s)});for(let t of P.tegn)if(t.ved&&!S.some(s=>s.id===t.ved))adv.push({t:'En tegning er knyttet til et stop, der er skjult eller slettet.'});return{fejl,adv}}
+if(s.link.trim()&&!godtLink(s.link))fejl.push({t:n+' har et ugyldigt link.',i});if(s.citat.trim()&&!s.citatperson.trim())adv.push({t:n+' har et citat uden person.',i})});let U=udseendeAf(P),bn=(o,i,n)=>o.billeder.forEach((b,j)=>{let x=n+', billede '+(j+1);if(!b.medie&&!httpsLink(b.url))fejl.push({t:x+' har ingen gyldig adresse.',i,m:1});else if(b.medie&&!MEDIE.has(b.medie))fejl.push({t:x+' mangler i browseren. Hent billedet igen.',i,m:1});if(!b.foto.trim())adv.push({t:x+' mangler fotograf.',i,m:1});if(!b.alt.trim()&&!b.pynt)adv.push({t:x+' mangler en alternativ tekst til blinde og svagtseende.',i,m:1});let k=b.medie&&FÆRDIG.get(færdigNøgle(b,P));if(k&&kbAf(k.d)>350)adv.push({t:x+' fylder '+kbAf(k.d)+' kB.',i,m:1})});bn(P,-1,'Introduktionen');S.forEach((s,j)=>{let i=P.stop.indexOf(s),n='Stop '+(j+1);bn(s,i,n);for(let k of['video','lyd'])if(s[k].trim()&&!httpsLink(s[k]))fejl.push({t:n+' har en ugyldig adresse til '+k+'. Den skal begynde med https://.',i,m:1})});
+if(P.medie.mode==='ekstern'&&alleBilleder(P).some(b=>b.medie)&&!httpsLink(P.medie.mappe))fejl.push({t:'Billederne skal ligge uden for koden, men adressen på mappen mangler. De lægges i koden indtil da.',i:-1,m:1});
+if(kontrast(U.tekst,U.bund)<4.5||kontrast(U.tekst,U.boks)<4.5)fejl.push({t:'Teksten har for lav kontrast til baggrunden.',i:-1,u:1});for(let[a,b,n]of[[U.knap,U.bund,'Knapfarven'],[U.accent,U.bar,'Accentfarven på bjælken']])if(kontrast(a,b)<1.5)adv.push({t:n+' er svær at skelne fra baggrunden.',i:-1,u:1});if(P.form!=='c'&&P.metode==='klik'&&!U.nav&&!U.numre&&P.form!=='e')fejl.push({t:'Både numre og Forrige/Næste er slået fra. Så kan læseren kun bruge markørerne på kortet.',i:-1,u:1});
+if(P.form==='e'){let t=S.map(s=>s.dato+(s.tid?'T'+s.tid:''));if(S.some(s=>!s.dato&&!s.tid))adv.push({t:'Tidslinjen har stop uden dato og klokkeslæt.',i:P.stop.indexOf(S.find(s=>!s.dato&&!s.tid))});t.forEach((x,j)=>{if(j&&x&&t[j-1]&&S[j].dato&&S[j-1].dato&&x<t[j-1].slice(0,x.length))adv.push({t:'Stop '+(j+1)+' ligger før stop '+j+' i tid.',i:P.stop.indexOf(S[j])})})}
+for(let b of ben(P))if(b.fejl)fejl.push({t:'Vejen til stop '+(b.i+1)+' mangler. '+b.fejl,i:P.stop.indexOf(b.s)});for(let t of P.tegn)if(t.ved&&!S.some(s=>s.id===t.ved))adv.push({t:'En tegning er knyttet til et stop, der er skjult eller slettet.'});return{fejl,adv}}
 /* Punkter på vandet tæt på de fem kommuner er også dækket */
 const kommuneDetalje=s=>{let[x,y]=xy(s);return[[3e3,0],[-3e3,0],[0,3e3],[0,-3e3]].some(([a,b])=>detaljeret(x+a,y+b))};

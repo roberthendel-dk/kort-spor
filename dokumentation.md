@@ -56,11 +56,28 @@ Vælg "Hvor præcist vises stedet?" på stoppet. Læseren får en cirkel, og ste
 ## Import
 GPX, KML, GeoJSON og CSV under Mere. Tidspunkter i GPX gemmes ikke. CSV bruger overskrifter som `sted`, `rubrik`, `tekst`, `adresse`, `breddegrad`, `længdegrad`, `koordinater`, `dato` og `klokkeslæt`. Adresser uden koordinater slås op, og kun entydige svar bruges. Et spor fra en telefon kan vise, hvor nogen bor.
 
-## Ikke med i etape 3
-Terrænkort (kræver højdedata), eget baggrundskort (kommer med billeder), signaturforklaring, symboler og egne SVG-ikoner. Et stednavn ved en markør flyttes ved at vælge side, ikke ved at trække.
+## Billeder, video og lyd
+- JPEG, PNG og WebP tilføjes under Medier. Billedet tegnes om i browseren. Det fjerner EXIF, også GPS, og skalerer til højst 2.000 pixels. HEIC skal gemmes som JPEG først. Gennemsigtighed bliver hvid.
+- Klik på det vigtigste i billedet. Format og beskæring lægges rundt om punktet.
+- Flere billeder ved et stop ligger på en række, der kan rulles. Kortene og billederne fylder mest i koden, så hold øje med størrelsen under Eksport.
+- "På en server" laver kode med links til billederne. Gem dem som ZIP, læg dem i en mappe, og skriv mappens adresse. Gem dem igen, hvis rækkefølgen ændres, for navnene er fortløbende numre.
+- Billeder fra en adresse hentes fra den server, når læseren åbner artiklen. De kan kun beskæres med format.
+- MP4, WebM og MP3 afspilles med browserens egen afspiller. Skifter læseren stop, fortsætter lyden, til den stoppes.
+- YouTube og Vimeo vises som link. Afspilleren kan slås til, men kræver JavaScript og sender oplysninger om læseren.
+
+## Læserformer
+Klassisk, Kort øverst, Oversigtskort (ét kort, mindst kode), Tidslinje, Kort med tekstboks og Lodret fortælling. I "Kort med tekstboks" rykkes stedet til venstre, så teksten ikke dækker det. Har du selv valgt udsnittet, bruges det uændret.
+
+Alle stop får samme højde, så artiklen ikke hopper. Er ét stop meget længere end de andre, bliver der luft under de korte.
+
+## Udseende
+Syv skabeloner, frie farver, skrift, størrelser, afstande og opstilling. "Avisens egen skrift" virker kun uden iframe. En anden skrift skal allerede være på avisens side. Kontrollen fanger for lav kontrast.
+
+## Ikke med endnu
+Terrænkort (kræver højdedata), eget baggrundskort, signaturforklaring, symboler og egne SVG-ikoner. Et stednavn ved en markør flyttes ved at vælge side, ikke ved at trække.
 
 ## Privatliv
-Appen sender og henter intet.
+Appen sender intet. Den henter kun medier, som du selv har angivet en adresse til.
 
 ## Begrænsninger
 - Læseren kan ikke selv zoome, og kortet glider ikke mellem stoppene.

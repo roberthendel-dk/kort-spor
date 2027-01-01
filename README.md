@@ -7,7 +7,7 @@ Webapp til geografiske fortællinger for journalister. Den færdige grafik virke
 - [Kravspecifikation](kravspecifikation.md)
 - `eksempler`: demoprojekt og færdige koder
 
-**Status:** Version 0.3, etape 3 af 6. Billeder, udseende, PNG, PDF og ZIP er ikke bygget endnu.
+**Status:** Version 0.4, etape 4 af 6. PNG, PDF, samlet ZIP, udvidet HTML med JavaScript og flere projekter er ikke bygget endnu.
 
 Kortdata: © OpenStreetMap-bidragydere (ODbL 1.0). Byer uden for de fem kommuner: GeoNames (CC BY 4.0).
 
@@ -18,5 +18,5 @@ Læg `index.html` i en mappe på webserveren. På GitHub: Settings, Pages, Deplo
 Redigér i `src`, ikke i `index.html`.
 ```
 python3 tools/byg.py
-pip install playwright && python3 tests/test.py
+pip install playwright pillow && python3 tests/test.py
 ```

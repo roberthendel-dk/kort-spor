@@ -12,8 +12,12 @@ OND="*{margin:3px;padding:2px;letter-spacing:1px} p,label,a,h2,h3,small{color:re
 side=lambda k,w=700,c="":f'<!doctype html><html lang=da><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><style>body{{margin:0 auto;max-width:{w}px}}{c}</style><div style="height:600px">Før</div>{k}<div style="height:900px">Efter</div>'
 with sync_playwright() as pw:
     b=pw.chromium.launch(); c=b.new_context(viewport=dict(width=1400,height=1000),accept_downloads=True,locale="da-DK"); c.grant_permissions(["clipboard-read","clipboard-write"])
-    net=[]; c.on("request",lambda r:net.append(r.url) if not r.url.startswith(("file:","data:","blob:","about:")) else None)
+    net=[]; c.on("request",lambda r:net.append(r.url) if not r.url.startswith(("file:","data:","blob:","about:","https://medier.example/")) else None)
     g=c.new_page(); js=[]; g.on("pageerror",lambda e:js.append(str(e))); g.on("console",lambda m:js.append(m.text) if m.type=="error" else None)
+    def vent(x):
+        for _ in range(80):
+            if g.evaluate(x): return
+            g.wait_for_timeout(100)
     def aabn(): g.goto((R/"index.html").as_uri()); g.wait_for_selector("body[data-klar]",timeout=30000); g.wait_for_timeout(200)
     P=lambda:g.evaluate("JSON.parse(JSON.stringify(P))"); q=g.locator; v=lambda ms=250:g.wait_for_timeout(ms); klip=lambda:g.evaluate("navigator.clipboard.readText()")
     aabn(); ok(q("#stopliste li").count()==6 and q("#antal").inner_text()=="6","demo har seks stop")
@@ -116,6 +120,48 @@ with sync_playwright() as pw:
     # resten af landet, og projekter fra 0.2
     q("#tilfoej").click(); q("#find").fill("Skagen"); v(); g.keyboard.press("Enter"); v(); s=P()["stop"][0]; ok(57.6<s["lat"]<57.8,"by uden for området",s); ok("GeoNames" in g.evaluate("fortælling(P,{metode:'klik'})"),"GeoNames krediteres")
     x=g.evaluate("(()=>{let a=læsProjekt({app:'KORTSPOR',v:1,stop:[{sted:'A',lat:55.2,lon:11.7}],kort:{linje:false}}),b=læsProjekt({app:'KORTSPOR',v:1,stop:[],kort:{linje:true}});return[a.rute.type,b.rute.type,a.stop[0].praec]})()"); ok(x==["ingen","lige","praecis"],"projekter fra version 0.2 kan åbnes",x)
+    # ---------- etape 4: medier ----------
+    import io, base64, zipfile; from PIL import Image
+    def bil(n_,w,h_,fmt="JPEG"):
+        i=Image.new("RGB",(w,h_),(40,90,140)); i.paste((230,40,40),(0,0,w//2,h_)); i.paste((250,220,40),(w*3//4,0,w,h_//4)); e_=Image.Exif(); e_[0x010e]="HEMMELIGTSTED"; i.save(SK/n_,fmt,exif=e_); return str(SK/n_)
+    A=bil("a.jpg",1600,1000); B=bil("b.png",900,1400,"PNG"); C=bil("c.webp",500,500,"WEBP"); (SK/"d.heic").write_bytes(b"x"); c.route("https://medier.example/**",lambda ro:ro.fulfill(path=A,content_type="image/jpeg"))
+    q("#mere summary").click(); q("#demo").click(); v(); q("#stopliste button").nth(0).click(); q("#tilmedier").click(); ok(q("[data-fane=medier]").get_attribute("aria-selected")=="true" and q("#kortboks").is_hidden(),"Tilføj billeder fører til Medier")
+    g.set_input_files("#bfil",[A,B,C]); vent("P.stop[0].billeder.length===3"); v(500); ok(q(".bkort article").count()==3,"upload af JPEG, PNG og WebP"); g.set_input_files("#bfil",[str(SK/"d.heic")]); v(300); ok("HEIC" in q("#msg").inner_text(),"HEIC giver besked")
+    def kode(m_="klik"): return g.evaluate("async m=>{await forbered(P);return fortælling(P,{metode:m,p:'ksmm'})}",m_)
+    def imgs(k_): return [Image.open(io.BytesIO(base64.b64decode(x))) for x in re.findall(r'src="data:image/\w+;base64,([^"]+)"',k_)]
+    k_=kode(); I=imgs(k_); ok([i.size for i in I]==[(900,563),(900,1400),(500,500)],"billeder skaleres til valgt bredde",[i.size for i in I]); ok(all(b"HEMMELIG" not in base64.b64decode(x) for x in re.findall(r'base64,([^"]+)"',k_)) and "HEMMELIG" not in g.evaluate("[...MEDIE.values()].map(m=>atob(m.d.split(',')[1])).join()"),"EXIF er fjernet")
+    a=q(".bkort article").nth(0); a.locator("[data-b=format]").select_option("1:1"); v(400); m_=imgs(kode())[0]; ok(m_.size==(900,900),"beskæring til kvadrat",m_.size); x0=m_.convert("RGB").getpixel((880,450)); a.locator(".bv").focus()
+    for _ in range(12): g.keyboard.press("ArrowLeft")
+    v(500); m_=imgs(kode())[0].convert("RGB"); ok(m_.getpixel((700,450))[0]>200 and x0[2]>110,"fokuspunkt flytter beskæringen",(x0,m_.getpixel((700,450)))); bb=a.locator(".bv").bounding_box(); g.mouse.click(bb["x"]+bb["width"]*.95,bb["y"]+bb["height"]*.05); v(400); ok(P()["stop"][0]["billeder"][0]["fokus"][0]>.9,"klik sætter fokuspunkt"); a.locator("[data-b=zoom]").fill("3"); v(400); m_=imgs(kode())[0].convert("RGB"); px_=m_.getpixel((m_.width*2//3,m_.height//4)); ok(px_[0]>220 and px_[1]>190,"zoom beskærer tættere",px_)
+    a.locator("[data-b=tekst]").fill("Havnen *i dag* <b>"); a.locator("[data-b=foto]").fill("Ane Andersen"); a.locator("[data-b=alt]").fill('Kaj med "skibe"'); v(600); k_=kode(); ok('alt="Kaj med &quot;skibe&quot;"' in k_ and "Havnen <em>i dag</em> &lt;b&gt; Foto: Ane Andersen</figcaption>" in k_,"billedtekst, fotograf og alternativ tekst")
+    t_=g.evaluate("mangler(P).adv.map(x=>x.t)"); ok(sum("mangler fotograf" in x for x in t_)==2 and sum("alternativ tekst" in x for x in t_)==2,"kontrol af kreditering og alternativ tekst",t_)
+    a.locator("[data-bk=ned]").click(); ok(P()["stop"][0]["billeder"][1]["foto"]=="Ane Andersen","flyt billede"); q(".bkort article").nth(2).locator("[data-bk=slet]").click(); ok(len(P()["stop"][0]["billeder"])==2,"fjern billede"); q("#msg button").click(); v(); ok(len(P()["stop"][0]["billeder"])==3,"fortryd fjernelse")
+    q("#burl").fill("http://usikker.example/a.jpg"); q("#burlk").click(); ok("https://" in q("#msg").inner_text() and len(P()["stop"][0]["billeder"])==3,"http-adresse afvises"); q("#burl").fill("https://medier.example/x.jpg"); q("#burlk").click(); v(300); ok('src="https://medier.example/x.jpg"' in kode(),"billede fra adresse"); ok(any("hentes fra medier.example" in x for x in g.evaluate("async()=>{await forbered(P);return kontrol(fortælling(P,{metode:'klik'}),P).adv}")),"kontrol oplyser ekstern server")
+    q("#f-video").fill("https://medier.example/v.mp4"); q("#f-lyd").fill("https://medier.example/l.mp3"); v(500); k_=kode(); ok("<video controls" in k_ and "<audio controls" in k_ and "autoplay" not in k_,"video og lyd"); q("#f-video").fill("https://www.youtube.com/watch?v=abcdefghijk"); v(500); k_=kode(); ok("<iframe" not in k_ and "Se videoen på YouTube" in k_,"YouTube er et link som standard"); q(".bi summary").click(); q("#memb").check(); v(300); ok("youtube-nocookie.com/embed/abcdefghijk" in kode() and "<iframe" not in g.evaluate("fortælling(P,{metode:'klik',iframe:true})"),"YouTube-afspiller kan vælges"); q("#memb").uncheck(); q("#f-video").fill(""); q("#f-lyd").fill("")
+    n0=len(kode()); q("#mbr").select_option("600"); v(600); ok(max(i.size[0] for i in imgs(kode()))==600 and len(kode())<n0,"mindre bredde"); q("#mty").select_option("image/webp"); v(600); ok("data:image/webp" in kode(),"WebP"); q("#mkv").select_option("60"); v(400); q("#mfo").select_option("4:3"); q("#malle").click(); v(600); ok(all(abs(i.width/i.height-4/3)<.02 for i in imgs(kode())),"format på alle billeder"); g.screenshot(path=SK/"medier.png",full_page=True)
+    q("#introknap").click(); g.set_input_files("#bfil",[A]); vent("P.billeder.length===1"); v(400); ok(kode().index("<img")<kode().index("Seks stop fra byen"),"forsidebillede i introduktionen")
+    # gemning, projektfil og ekstern mappe
+    v(900); før=P(); aabn(); v(400); ok(P()==før and len(imgs(kode()))==4,"billeder findes efter genindlæsning"); q("#mere summary").click()
+    with g.expect_download() as d: q("#gem").click()
+    d.value.save_as(SK/"m.json"); t_=json.loads((SK/"m.json").read_text()); ok(len(t_["medier"])==4,"billeder ligger i projektfilen"); k0=kode(); g.evaluate("MEDIE.clear();FÆRDIG.clear()"); g.set_input_files("#fil",str(SK/"m.json")); v(900); ok(kode()==k0,"fortællingen er ens efter åbning af projektfil")
+    i_=next(iter(t_["medier"])); t_["medier"][i_]["d"]='data:image/svg+xml;base64,PHN2Zz4=" onerror="x'; (SK/"ond.json").write_text(json.dumps(t_)); g.evaluate("MEDIE.clear();FÆRDIG.clear()"); g.set_input_files("#fil",str(SK/"ond.json")); v(700); ok("onerror" not in kode() and any("mangler i browseren" in x for x in g.evaluate("mangler(P).fejl.map(x=>x.t)")),"ugyldige billeddata i en projektfil afvises"); g.set_input_files("#fil",str(SK/"m.json")); v(700)
+    q("[data-fane=eks]").click(); v(900); ok("Heraf billeder" in q("#eks").inner_text(),"billedernes størrelse vises"); q("[name=bm][value=ekstern]").check(); v(700); ok("adressen på mappen mangler" in q("#eks").inner_text(),"mangler mappe"); q("#mappe").fill("https://medier.example/billeder"); q("#mappe").press("Tab"); v(800); k_=q("#kode").input_value(); ok("data:image" not in k_ and "https://medier.example/billeder/kortspor-1.webp" in k_,"eksterne billedreferencer")
+    with g.expect_download() as d: q("#bzip").click()
+    d.value.save_as(SK/"b.zip"); z_=zipfile.ZipFile(SK/"b.zip"); N_=z_.namelist(); ok(z_.testzip() is None and len(N_)==4 and all(("billeder/"+x) in k_ for x in N_) and Image.open(io.BytesIO(z_.read(N_[0]))).size[0]==600,"ZIP passer til koden",N_); q("[name=bm][value=data]").check(); v(500)
+    # ---------- udseende og læserformer ----------
+    q("[data-fane=ud]").click(); v(900)
+    for sk_ in("nyhed","breaking","reportage","historisk","minimal","moerk","sj"): q(f"[data-skab={sk_}]").click(); v(100); x=g.evaluate("(()=>{let U=udseendeAf(P);return[kontrast(U.tekst,U.bund),kontrast(U.dæmp,U.bund),kontrast(U.dæmp,U.flade),kontrast(U.påKnap,U.knap),kontrast(U.påAcc,U.accent),kontrast(U.tekst,U.boks),kontrast(U.tekst,U.hov),kontrast(U.accent,U.bar)]})()"); ok(min(x[:7])>=4.5 and x[7]>=1.5,"kontrast i skabelon "+sk_,x); ok(q(f"[data-skab={sk_}]").get_attribute("aria-pressed")=="true" and not g.evaluate("mangler(P).fejl.filter(x=>x.u).length"),"skabelon "+sk_)
+    for s_,o_ in(("skrift","georgia"),("str","1.2"),("rub","1.4"),("luft","luftig"),("hjoerne","16"),("korth","640"),("kilde","slut")): k0=kode(); q("#u-"+s_).select_option(o_); v(60); ok(kode()!=k0 or s_=="kilde","udseende "+s_)
+    ok('viewBox="0 0 1280 640"' in kode(),"kortets format"); q("#umaks").fill("640"); q("#umaks").press("Tab"); ok("max-width:640px" in kode(),"største bredde"); q("#u-skrift").select_option("egen"); q("#uegen").fill("Publico; } body{display:none}"); q("#uegen").press("Tab"); v(); ok("font-family:Publico  bodydisplaynone,sans-serif" in kode(),"egen skrift renses",kode()[:600]); q("#u-skrift").select_option("arv"); ok("font-family:" not in kode().split("}")[0],"avisens egen skrift")
+    g.evaluate("P.stop[0].kilde='Politiet';P.kilde='Kommunen'"); ok("Kilder: Kommunen. Næstved Havn: Politiet" in kode() and kode().count("Politiet")==1,"kilder samlet til sidst"); q("[data-uc=numre]").uncheck(); ok('class="ksmmn"' not in kode() and 'class="ksmmg"' in kode(),"numre fra"); q("[data-uc=nav]").uncheck(); ok(any("Både numre" in x for x in g.evaluate("mangler(P).fejl.map(x=>x.t)")),"fejl, hvis al navigation er fra"); q("[data-hurtig='#007365']").click(); q("[data-bund='#ffffff']").click(); ok("#007365" in kode() and P()["ud"]["bund"]=="#ffffff","hurtige farver")
+    q("[data-uf=tekst]").fill("#dddddd"); v(300); ok("for lavt" in q("#ukon").inner_text() and any("lav kontrast" in x for x in g.evaluate("mangler(P).fejl.map(x=>x.t)")),"lav kontrast fanges"); g.evaluate("P.ud={...UDSTD};commit();felter()"); v(900); ok(q("#udscene iframe").count()==1,"visning under Udseende"); g.screenshot(path=SK/"udseende.png",full_page=True)
+    g.evaluate("P.stop.forEach((s,i)=>{s.dato='2026-12-30';s.tid='1'+i+':30'});commit()"); ok(not [x for x in g.evaluate("mangler(P).adv.map(x=>x.t)") if "tid" in x],"tidslinje i orden"); g.evaluate("P.form='e';P.stop[2].tid='09:00'"); ok(any("Stop 3 ligger før stop 2" in x for x in g.evaluate("mangler(P).adv.map(x=>x.t)")),"forkert tidsfølge fanges"); g.evaluate("P.stop[2].tid='12:30'")
+    LF={}
+    for f_ in "abdefc":
+        for m_ in(("statisk",) if f_=="c" else("klik","fold")): LF[f_,m_]=g.evaluate("async([f,m])=>{P.form=f;await forbered(P);return fortælling(P,{metode:m,p:'ksf'+f})}",[f_,m_])
+        x=g.evaluate("([f])=>{let a=P.stop[1];a.praec='s1000';a.forskyd=null;sikrForskydning(a,P.stop);let r=['klik','fold'].map(m=>fortælling(P,{metode:m,p:'ksens'})===fortælling(udenPræcise(P),{metode:m,p:'ksens'}));a.praec='praecis';return r}",[f_]); ok(x==[True,True],"sløring røber intet i læserform "+f_)
+    x=g.evaluate("(()=>{P.form='f';let d=new DOMParser().parseFromString(fortælling(P,{metode:'klik',p:'ksf'}),'text/html'),r=[];for(let i=1;i<7;i++){let m=[...d.querySelectorAll('.ksfp'+i+' svg g[transform^=\"translate\"]')].at(-1).getAttribute('transform').match(/translate\\((\\d+)/);r.push(+m[1]/1280)}return r})()"); ok(all(.2<a<.4 for a in x),"tekstboksen dækker ikke markøren",x)
+    ok(LF["d","klik"].count("<svg")==1 and len(LF["d","klik"])<len(LF["a","klik"])-4e4,"oversigtskortet har kun ét kort"); g.evaluate("P.form='a'")
     # demo og eksempler
     q("#mere summary").click(); q("#demo").click(); v(); ok(len(P()["stop"])==6,"hent demonstrationen"); demo=P(); (EX/"demoprojekt.kortspor.json").write_text(json.dumps(demo,ensure_ascii=False,indent=1),"utf-8")
     q("[data-fane=eks]").click(); v(800); KODE={}
@@ -137,8 +183,8 @@ with sync_playwright() as pw:
     ok(not net,"intet sendes eller hentes fra nettet",net); ok(not js,"ingen fejl i konsollen",js)
     for w in(320,375,430,600,768,900):
         g.set_viewport_size(dict(width=w,height=800))
-        for f_ in("fort","kort","laes","eks"):
-            q(f"[data-fane={f_}]").click(); v(500); ud=g.evaluate("[...document.querySelectorAll('button,input,select,textarea,summary')].filter(e=>e.checkVisibility()&&!e.closest('#stopliste,#pins,#zoom,.scene,.sr')).filter(e=>{let r=e.getBoundingClientRect();return r.width&&(r.left<-1||r.right>innerWidth+1)}).map(e=>e.id||e.textContent)"); ok(g.evaluate("document.documentElement.scrollWidth<=innerWidth") and not ud,f"mobil {w} {f_}: alt er inden for skærmen",ud)
+        for f_ in("fort","kort","medier","ud","laes","eks"):
+            q(f"[data-fane={f_}]").click(); v(500); ud=g.evaluate("[...document.querySelectorAll('button,input,select,textarea,summary')].filter(e=>e.checkVisibility()&&!e.closest('#stopliste,#pins,#zoom,.scene,.sr,#slip')).filter(e=>{let r=e.getBoundingClientRect();return r.width&&(r.left<-1||r.right>innerWidth+1)}).map(e=>e.id||e.textContent)"); ok(g.evaluate("document.documentElement.scrollWidth<=innerWidth") and not ud,f"mobil {w} {f_}: alt er inden for skærmen",ud)
             if w==375: g.screenshot(path=SK/f"mobil-{f_}.png",full_page=f_!="laes")
         g.evaluate("scrollTo(0,0)"); q("#mere summary").click(); r_=q("#meremenu").bounding_box(); ok(r_["x"]>=0 and r_["x"]+r_["width"]<=w and r_["y"]+r_["height"]<=800,f"mobil {w}: menuen Mere kan ses helt",r_); w==375 and g.screenshot(path=SK/"mobil-mere.png"); q("#mere summary").click()
     # fingre på telefon: træk, knib, placér og træk markør
@@ -153,6 +199,18 @@ with sync_playwright() as pw:
     for navn,k in KODE.items():
         ok(not re.search(r'<script|\son\w+\s*=|javascript:|@import|url\(',k,re.I) and "\n" not in k,navn+": intet JavaScript, én linje"); ok(k.count("OpenStreetMap-bidragydere")>=7,navn+": kreditering")
     p=re.match(r'<section id="(\w+)"',KODE["1-klik"])[1]; syn=lambda:[h.locator(f".{p}p{i}").is_visible() for i in range(7)].index(True)
+    TW='@layer base{[hidden]:where(:not([hidden="until-found"])){display:none!important}ol,ul{list-style:none}*,::before,::after{margin:0;padding:0;border:0 solid}img,svg,video{display:block;max-width:100%;height:auto}}'
+    for (f_,m_),k_ in LF.items():
+        a=f"ksf{f_}"
+        for w in(320,700,1000):
+            h.set_viewport_size(dict(width=w,height=900)); h.set_content(side(k_,w,TW)); ok(e("document.documentElement.scrollWidth<=innerWidth") and not re.search(r"<script|\son\w+\s*=|javascript:",k_,re.I),f"form {f_} {m_} {w}: ingen vandret rulning")
+            if m_=="klik":
+                if f_=="e": h.locator(f".{a}ti3").click()
+                elif f_=="d": h.locator(f".{a}do>.{a}u .{a}h3").click()
+                else: h.locator(f".{a}p0 .{a}n label").nth(3).click()
+                h.wait_for_timeout(300); x1=h.locator(f".{a}p3").is_visible() and not h.locator(f".{a}p0").is_visible(); h.locator(f".{a}p3 .{a}f").click(); h.wait_for_timeout(300); x2=h.locator(f".{a}p4").is_visible(); h.locator(f".{a}p4 .{a}g label").nth(0).click(); h.wait_for_timeout(300); ok(x1 and x2 and h.locator(f".{a}p3").is_visible(),f"form {f_} {w}: klik, Næste og Forrige",(x1,x2)); w!=1000 and h.locator("section").screenshot(path=SK/f"form-{f_}-{w}.png")
+            elif m_=="fold": h.locator("summary").nth(2).click(); ok(h.locator("details[open]").count()==1,f"form {f_} fold {w}")
+        u_=re.sub(r"<style>.*?</style>","",k_); h.set_content(side(u_)); ok((h.inner_text if m_!="fold" else h.text_content)("section").count("Ved turens ende")==1,f"form {f_} {m_}: kan læses uden CSS-blok")
     for w in(320,600,700,800,1000):
         h.set_viewport_size(dict(width=w,height=900)); h.set_content(side(KODE["1-klik"],w)); ok(e("document.documentElement.scrollWidth<=innerWidth"),f"klik {w}: ingen vandret rulning"); H=e(f"document.getElementById('{p}').offsetHeight"); res=[]
         for s,m in((f".{p}p0 .{p}g label",1),(f".{p}p1 .{p}f",2),(f".{p}p2 .{p}n label >> nth=6",6),(f".{p}p6 .{p}f",0),(f".{p}p0 .{p}h >> nth=4",5),(f".{p}p5 .{p}g label >> nth=0",4),(f".{p}p4 .{p}n label >> nth=0",0)): h.locator(s).click(); h.wait_for_timeout(300); res.append(syn()==m)

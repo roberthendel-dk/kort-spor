@@ -1,6 +1,6 @@
 {
  "app": "KORTSPOR",
- "v": 2,
+ "v": 3,
  "form": "a",
  "over": "Demonstration",
  "titel": "Fra Næstved til det åbne hav",
@@ -14,6 +14,36 @@
  "bredde": null,
  "metode": "klik",
  "iframe": false,
+ "billeder": [],
+ "medie": {
+  "mode": "data",
+  "mappe": "",
+  "bredde": 900,
+  "kval": 75,
+  "type": "image/jpeg",
+  "format": "orig",
+  "embeds": false
+ },
+ "ud": {
+  "skrift": "system",
+  "egen": "",
+  "str": 1,
+  "rub": 1,
+  "tekst": "#231f20",
+  "bund": "#f7efe3",
+  "flade": "#fcf9f4",
+  "boks": "#ffffff",
+  "bar": "#231f20",
+  "accent": "#f58b1b",
+  "knap": "#f58b1b",
+  "luft": "normal",
+  "maks": 0,
+  "korth": "",
+  "hjoerne": 9,
+  "kilde": "stop",
+  "numre": true,
+  "nav": true
+ },
  "rute": {
   "type": "lige",
   "gradvis": false,
@@ -38,7 +68,7 @@
  },
  "stop": [
   {
-   "id": "9559f80d-469f-4c99-aa45-28bab7df5600",
+   "id": "a144c48e-fc3a-4c7e-85f3-5bb414d7029f",
    "sted": "Næstved Havn",
    "adresse": "",
    "lat": 55.2253,
@@ -62,10 +92,13 @@
    "vej": "",
    "bane": [],
    "farve": "",
-   "etiket": ""
+   "etiket": "",
+   "billeder": [],
+   "video": "",
+   "lyd": ""
   },
   {
-   "id": "8ce479f2-2e89-4892-9fb8-fdc88b99ec9f",
+   "id": "9dc1ba2f-7925-4356-a299-6bda76491f6d",
    "sted": "Gavnø",
    "adresse": "",
    "lat": 55.18885,
@@ -89,10 +122,13 @@
    "vej": "",
    "bane": [],
    "farve": "",
-   "etiket": ""
+   "etiket": "",
+   "billeder": [],
+   "video": "",
+   "lyd": ""
   },
   {
-   "id": "2755c26b-8b11-4381-878d-1ddeefd4c0cd",
+   "id": "45d60704-bd49-4426-8c1e-67ac574e39f3",
    "sted": "Karrebæk",
    "adresse": "",
    "lat": 55.189,
@@ -116,10 +152,13 @@
    "vej": "",
    "bane": [],
    "farve": "",
-   "etiket": ""
+   "etiket": "",
+   "billeder": [],
+   "video": "",
+   "lyd": ""
   },
   {
-   "id": "ccefb5c0-b632-449a-9257-b73b2e126632",
+   "id": "57b96715-a491-4867-93f1-67f96ceb8c67",
    "sted": "Karrebæksminde",
    "adresse": "",
    "lat": 55.1775,
@@ -143,10 +182,13 @@
    "vej": "",
    "bane": [],
    "farve": "",
-   "etiket": ""
+   "etiket": "",
+   "billeder": [],
+   "video": "",
+   "lyd": ""
   },
   {
-   "id": "219aedce-4813-422f-adea-1da74a26683a",
+   "id": "f576546f-e2d9-4db0-9314-5fbec9de3e2f",
    "sted": "Græshoppebroen",
    "adresse": "",
    "lat": 55.176567,
@@ -170,10 +212,13 @@
    "vej": "",
    "bane": [],
    "farve": "",
-   "etiket": ""
+   "etiket": "",
+   "billeder": [],
+   "video": "",
+   "lyd": ""
   },
   {
-   "id": "f0dc5bdb-859b-47d9-b4df-a7f4788d5ce4",
+   "id": "deccedaa-80cb-4e43-bd4d-9bec2055242c",
    "sted": "Enø",
    "adresse": "",
    "lat": 55.17168,
@@ -197,7 +242,10 @@
    "vej": "",
    "bane": [],
    "farve": "",
-   "etiket": ""
+   "etiket": "",
+   "billeder": [],
+   "video": "",
+   "lyd": ""
   }
  ]
 }
