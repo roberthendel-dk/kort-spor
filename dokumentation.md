@@ -68,7 +68,7 @@ GPX, KML, GeoJSON og CSV under Mere. Tidspunkter i GPX gemmes ikke. CSV bruger o
 ## Læserformer
 Klassisk, Kort øverst, Oversigtskort (ét kort, mindst kode), Tidslinje, Kort med tekstboks og Lodret fortælling. I "Kort med tekstboks" rykkes stedet til venstre, så teksten ikke dækker det. Har du selv valgt udsnittet, bruges det uændret.
 
-Alle stop får samme højde, så artiklen ikke hopper. Er ét stop meget længere end de andre, bliver der luft under de korte.
+Alle stop får samme højde, så artiklen ikke hopper. Forrige og Næste ligger fast i bunden, så de er samme sted ved alle stop. Er ét stop meget længere end de andre, bliver der luft under de korte.
 
 ## Udseende
 Syv skabeloner, frie farver, skrift, størrelser, afstande og opstilling. "Avisens egen skrift" virker kun uden iframe. En anden skrift skal allerede være på avisens side. Kontrollen fanger for lav kontrast.

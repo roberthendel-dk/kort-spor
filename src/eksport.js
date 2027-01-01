@@ -155,7 +155,7 @@ ${r} .${p}r~* .${p}p,${r} .${p}r~.${p}ps>.${p}p{grid-area:1/1;visibility:hidden;
 ${lav(i=>`${r}-r${i}:checked~* .${p}p${i}`)}{visibility:visible!important;opacity:1!important}
 ${r} .${p}r~* .${p}h{display:block!important;position:absolute;width:44px;height:44px;transform:translate(-50%,-50%);border-radius:50%;cursor:pointer;font-size:0}
 ${r} .${p}h:hover{box-shadow:0 0 0 3px ${SORT}}
-${r} .${p}r~* .${p}g{display:flex!important;justify-content:space-between;gap:8px;margin-top:${alleBilleder(P).length?0:'auto'};padding-top:6px}
+${r} .${p}r~* .${p}g{display:flex!important;justify-content:space-between;gap:8px;margin-top:auto;padding-top:6px}
 ${r} .${p}g label{padding:10px 14px;border:1px solid ${blend(U.tekst,U.bund,.35)};border-radius:${h2}px;background:${U.boks};color:${U.tekst};font-size:15px;font-weight:600;cursor:pointer}
 ${r} .${p}g label:hover{background:${U.hov};color:${U.tekst}}
 ${r} .${p}g .${p}f{margin-left:auto;background:${U.knap};border-color:${U.knap};color:${U.påKnap}}
@@ -210,7 +210,7 @@ ${r} .${p}ga:focus-visible{outline:3px solid ${U.tekst};outline-offset:2px}
 ${delt?`@container (min-width:640px){${r} .${p}j{display:grid;grid-template-columns:minmax(0,58fr) minmax(0,42fr)}${r} .${p}j>.${p}b:only-child{grid-column:1/-1}${r} .${p}b{padding:${U.pad+4}px}}`:''}
 ${F==='d'&&metode==='klik'?`${r} .${p}do{display:block}@container (min-width:640px){${r} .${p}do{display:grid;grid-template-columns:minmax(0,58fr) minmax(0,42fr)${iframe?';flex:1':''}}${r} .${p}do .${p}j{display:flex}}`:''}
 ${F==='e'&&metode==='klik'?`@container (min-width:640px){${r} .${p}do{display:grid;grid-template-columns:minmax(0,31fr) minmax(0,69fr)${iframe?';flex:1':''}}${r} .${p}r~* .${p}ti{display:block!important;border-bottom:0;border-right:1px solid ${U.kant};overflow:visible;padding:8px}${r} .${p}ti label{max-width:none}${r} .${p}ti label:not(:last-child)::after{content:'';position:absolute;left:15px;top:28px;bottom:-12px;width:2px;background:${U.kant}}}`:''}
-${F==='f'?`@container (min-width:640px){${r} .${p}j{display:grid}${r} .${p}j>*{grid-area:1/1;min-width:0}${r} .${p}c{max-width:50%}${r} .${p}u~.${p}b{align-self:start;position:relative;z-index:1;justify-self:end;width:43%;margin:18px;padding:${U.pad}px;background:${U.bund};border:1px solid ${U.kant};border-radius:${H}px}}`:''}
+${F==='f'?`@container (min-width:640px){${r} .${p}j{display:grid}${r} .${p}j>*{grid-area:1/1;min-width:0}${r} .${p}c{max-width:50%}${r} .${p}u~.${p}b{align-self:stretch;position:relative;z-index:1;justify-self:end;width:43%;margin:18px;padding:${U.pad}px;background:${U.bund};border:1px solid ${U.kant};border-radius:${H}px}}`:''}
 @container (max-width:480px){${r} .${p}m{transform:scale(1.5)}${r} text.${p}y{font-size:50px}${r} text.${p}q{font-size:44px}${r} text.${p}z{display:none}}`.replace(/\n/g,'')}
 
 /* ---------- Fortællingen. Metode: klik, fold eller statisk ---------- */

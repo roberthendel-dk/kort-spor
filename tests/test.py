@@ -205,6 +205,7 @@ with sync_playwright() as pw:
         for w in(320,700,1000):
             h.set_viewport_size(dict(width=w,height=900)); h.set_content(side(k_,w,TW)); ok(e("document.documentElement.scrollWidth<=innerWidth") and not re.search(r"<script|\son\w+\s*=|javascript:",k_,re.I),f"form {f_} {m_} {w}: ingen vandret rulning")
             if m_=="klik":
+                Y=e("a=>[...document.querySelectorAll('.'+a+'g')].map(x=>Math.round(x.getBoundingClientRect().bottom))",a); ok(len(Y)==7 and max(Y)-min(Y)<=1,f"form {f_} {w}: Forrige og Næste ligger samme sted ved alle stop",Y)
                 if f_=="e": h.locator(f".{a}ti3").click()
                 elif f_=="d": h.locator(f".{a}do>.{a}u .{a}h3").click()
                 else: h.locator(f".{a}p0 .{a}n label").nth(3).click()

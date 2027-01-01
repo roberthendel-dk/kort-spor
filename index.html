@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UywZd9TMpArnuDBKuRMjZcLB2YCZENvqCLebX69FJzU='; style-src 'unsafe-inline'; img-src data: blob: https:; media-src https:; frame-src https://www.youtube-nocookie.com https://player.vimeo.com; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xlaPaCWC4661NxSEF039i2bDlt+kfW5BScuCJIQYDcI='; style-src 'unsafe-inline'; img-src data: blob: https:; media-src https:; frame-src https://www.youtube-nocookie.com https://player.vimeo.com; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#231f20">
@@ -428,7 +428,7 @@ ${r} .${p}r~* .${p}p,${r} .${p}r~.${p}ps>.${p}p{grid-area:1/1;visibility:hidden;
 ${lav(i=>`${r}-r${i}:checked~* .${p}p${i}`)}{visibility:visible!important;opacity:1!important}
 ${r} .${p}r~* .${p}h{display:block!important;position:absolute;width:44px;height:44px;transform:translate(-50%,-50%);border-radius:50%;cursor:pointer;font-size:0}
 ${r} .${p}h:hover{box-shadow:0 0 0 3px ${SORT}}
-${r} .${p}r~* .${p}g{display:flex!important;justify-content:space-between;gap:8px;margin-top:${alleBilleder(P).length?0:'auto'};padding-top:6px}
+${r} .${p}r~* .${p}g{display:flex!important;justify-content:space-between;gap:8px;margin-top:auto;padding-top:6px}
 ${r} .${p}g label{padding:10px 14px;border:1px solid ${blend(U.tekst,U.bund,.35)};border-radius:${h2}px;background:${U.boks};color:${U.tekst};font-size:15px;font-weight:600;cursor:pointer}
 ${r} .${p}g label:hover{background:${U.hov};color:${U.tekst}}
 ${r} .${p}g .${p}f{margin-left:auto;background:${U.knap};border-color:${U.knap};color:${U.påKnap}}
@@ -483,7 +483,7 @@ ${r} .${p}ga:focus-visible{outline:3px solid ${U.tekst};outline-offset:2px}
 ${delt?`@container (min-width:640px){${r} .${p}j{display:grid;grid-template-columns:minmax(0,58fr) minmax(0,42fr)}${r} .${p}j>.${p}b:only-child{grid-column:1/-1}${r} .${p}b{padding:${U.pad+4}px}}`:''}
 ${F==='d'&&metode==='klik'?`${r} .${p}do{display:block}@container (min-width:640px){${r} .${p}do{display:grid;grid-template-columns:minmax(0,58fr) minmax(0,42fr)${iframe?';flex:1':''}}${r} .${p}do .${p}j{display:flex}}`:''}
 ${F==='e'&&metode==='klik'?`@container (min-width:640px){${r} .${p}do{display:grid;grid-template-columns:minmax(0,31fr) minmax(0,69fr)${iframe?';flex:1':''}}${r} .${p}r~* .${p}ti{display:block!important;border-bottom:0;border-right:1px solid ${U.kant};overflow:visible;padding:8px}${r} .${p}ti label{max-width:none}${r} .${p}ti label:not(:last-child)::after{content:'';position:absolute;left:15px;top:28px;bottom:-12px;width:2px;background:${U.kant}}}`:''}
-${F==='f'?`@container (min-width:640px){${r} .${p}j{display:grid}${r} .${p}j>*{grid-area:1/1;min-width:0}${r} .${p}c{max-width:50%}${r} .${p}u~.${p}b{align-self:start;position:relative;z-index:1;justify-self:end;width:43%;margin:18px;padding:${U.pad}px;background:${U.bund};border:1px solid ${U.kant};border-radius:${H}px}}`:''}
+${F==='f'?`@container (min-width:640px){${r} .${p}j{display:grid}${r} .${p}j>*{grid-area:1/1;min-width:0}${r} .${p}c{max-width:50%}${r} .${p}u~.${p}b{align-self:stretch;position:relative;z-index:1;justify-self:end;width:43%;margin:18px;padding:${U.pad}px;background:${U.bund};border:1px solid ${U.kant};border-radius:${H}px}}`:''}
 @container (max-width:480px){${r} .${p}m{transform:scale(1.5)}${r} text.${p}y{font-size:50px}${r} text.${p}q{font-size:44px}${r} text.${p}z{display:none}}`.replace(/\n/g,'')}
 
 /* ---------- Fortællingen. Metode: klik, fold eller statisk ---------- */
@@ -588,7 +588,7 @@ let uden=0,stop=ud.stop.map(o=>{let{la,lo,koord,...x}=o,ok=gyldig(la,lo);if(!ok)
 if(!stop.length&&!tegn.length)throw Error('Filen indeholder ingen steder eller linjer i Danmark.');return{stop,tegn,uden,fundet:ud.fundet}}
 
 /* KORTSPOR: brugerfladen */
-const VERSION='0.4',$=i=>document.getElementById(i);
+const VERSION='0.4.1',$=i=>document.getElementById(i);
 let P=demoProjekt(),idx=-1,fane='fort',hist=[],pos=-1,V={x:0,y:0,u:20},placer=false,tegner=null,tv='',bredde=innerWidth<760?'fuld':'700',udenCss=false;
 const S=()=>P.stop[idx]||null,synlige=()=>P.stop.filter(s=>!s.skjult),nrAf=s=>s.skjult?'–':synlige().indexOf(s)+1,navn=s=>s.sted||s.rubrik||'Nyt stop';
 function besked(t,knap,gør){let m=$('msg');m.hidden=!t;if(!t)return;m.firstChild.textContent=t;let b=m.lastChild;b.textContent=knap||'OK';b.onclick=()=>{m.hidden=true;gør?.()}}

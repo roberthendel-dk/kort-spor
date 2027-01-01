@@ -1,5 +1,5 @@
 /* KORTSPOR: brugerfladen */
-const VERSION='0.4',$=i=>document.getElementById(i);
+const VERSION='0.4.1',$=i=>document.getElementById(i);
 let P=demoProjekt(),idx=-1,fane='fort',hist=[],pos=-1,V={x:0,y:0,u:20},placer=false,tegner=null,tv='',bredde=innerWidth<760?'fuld':'700',udenCss=false;
 const S=()=>P.stop[idx]||null,synlige=()=>P.stop.filter(s=>!s.skjult),nrAf=s=>s.skjult?'–':synlige().indexOf(s)+1,navn=s=>s.sted||s.rubrik||'Nyt stop';
 function besked(t,knap,gør){let m=$('msg');m.hidden=!t;if(!t)return;m.firstChild.textContent=t;let b=m.lastChild;b.textContent=knap||'OK';b.onclick=()=>{m.hidden=true;gør?.()}}

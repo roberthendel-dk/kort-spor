@@ -68,7 +68,7 @@
  },
  "stop": [
   {
-   "id": "a144c48e-fc3a-4c7e-85f3-5bb414d7029f",
+   "id": "efbcbb59-ae42-4dea-98e8-77c8d16c9cac",
    "sted": "Næstved Havn",
    "adresse": "",
    "lat": 55.2253,
@@ -98,7 +98,7 @@
    "lyd": ""
   },
   {
-   "id": "9dc1ba2f-7925-4356-a299-6bda76491f6d",
+   "id": "0002fdcd-b84e-41bc-a58b-7c38470ddd69",
    "sted": "Gavnø",
    "adresse": "",
    "lat": 55.18885,
@@ -128,7 +128,7 @@
    "lyd": ""
   },
   {
-   "id": "45d60704-bd49-4426-8c1e-67ac574e39f3",
+   "id": "66da7d88-6a85-4ffc-b801-68b65f65407f",
    "sted": "Karrebæk",
    "adresse": "",
    "lat": 55.189,
@@ -158,7 +158,7 @@
    "lyd": ""
   },
   {
-   "id": "57b96715-a491-4867-93f1-67f96ceb8c67",
+   "id": "1f90a362-c432-4240-ac59-67e858213129",
    "sted": "Karrebæksminde",
    "adresse": "",
    "lat": 55.1775,
@@ -188,7 +188,7 @@
    "lyd": ""
   },
   {
-   "id": "f576546f-e2d9-4db0-9314-5fbec9de3e2f",
+   "id": "44c2c56c-0702-4e85-be4a-c09b8659f0c3",
    "sted": "Græshoppebroen",
    "adresse": "",
    "lat": 55.176567,
@@ -218,7 +218,7 @@
    "lyd": ""
   },
   {
-   "id": "deccedaa-80cb-4e43-bd4d-9bec2055242c",
+   "id": "ba865b6b-c219-4012-bdaa-11c3de19f981",
    "sted": "Enø",
    "adresse": "",
    "lat": 55.17168,
