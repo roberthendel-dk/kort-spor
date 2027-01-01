@@ -83,9 +83,11 @@ for(let b of ben(P)){if(!b.p||P.rute.gradvis&&aktiv!=null&&b.i>aktiv)continue;le
 o+='</g>';
 let M=T.mark,Z=T.mstr||1,nål=M==='naal',prik=M==='punkt',R=(prik?17:36)*Z,st=syn.map((s,i)=>({i,s,q:harSted(s)?f(...vist(s)):null})).filter(s=>s.q);spred(st,aktiv,h,(prik?40:nål?72:84)*Z);
 for(let{s,i,q:[x,y]}of st){let r=slørR(s)*k;if(r&&x+r>0&&x-r<KW&&y+r>0&&y-r<h)o+='<circle cx="'+Math.round(x)+'" cy="'+Math.round(y)+'" r="'+Math.round(r)+'" fill="'+(hex(s.farve)?s.farve:F.mk)+'" fill-opacity=".22" stroke="'+F.tekst+'" stroke-width="4" stroke-dasharray="12 10"/>'}
-for(let e of st){let[x,y]=e.v;opt.push(e.boks=nål?[x-44*Z,y-104*Z,x+44*Z,y+14]:[x-R-26,y-R-26,x+R+26,y+R+26])}if(T.maal)opt.push([0,h-90,430,h]);if(T.nord)opt.push([KW-110,0,KW,130]);
+for(let e of st){let[x,y]=e.v;opt.push(e.boks=nål?[x-44*Z,y-104*Z,x+44*Z,y+14]:[x-R-26,y-R-26,x+R+26,y+R+26])}
+/* Målestokken lægges i det hjørne, hvor færrest markører dækker den. Hjørner: 0 øverst til venstre, 1 øverst til højre, 2 og 3 nederst til højre og venstre */
+let ms=null;if(T.maal){let v=[100000,50000,20000,10000,5000,2000,1000,500,200,100].find(v=>v*k<360)||100,l=Math.round(v*k),b=l+150,a=R*1.5+10,f_=P.form==='f';ms=[3,2,0,1].filter(i=>!(i===1&&T.nord)&&!(f_&&(i===1||i===2))).map(i=>{let x=i===1||i===2?KW-b-20:20,y=i>1?h-76:12,r=[x,y,x+b,y+64];return{i,v,l,x:x+14,y:y+30,r,n:st.filter(s=>ram([s.v[0]-a,s.v[1]-(nål?110*Z*1.4:a),s.v[0]+a,s.v[1]+a],r)).length}}).sort((a,b)=>a.n-b.n)[0];opt.push(ms.r)}if(T.nord)opt.push([KW-110,0,KW,130]);
 /* Oversigtskort i hjørnet med færrest markører */
-let indsat='';if(T.mini&&aktiv==null){let hele=!inde||u.b>90000,[mx,my,mb]=udstræk(hele?null:SJÆLLAND),w=250,g=Math.round(hele?w*.82:w*.92),a=w/mb,hj=[[16,16],[KW-w-16,16],[KW-w-16,h-g-16],[16,h-g-16]].filter((q,i)=>!(i===3&&T.maal)&&!(i===1&&T.nord)).map(([x,y])=>({x,y,n:st.filter(s=>s.v[0]>x-50&&s.v[0]<x+w+50&&s.v[1]>y-50&&s.v[1]<y+g+50).length})).sort((a,b)=>a.n-b.n)[0],ff=(x,y)=>[(x-mx)*a+w/2,g/2-(y-my)*a],[rx,ry]=ff(u.x,u.y),rb=Math.max(16,u.b*a),rh=Math.max(13,u.b*h/KW*a);
+let indsat='';if(T.mini&&aktiv==null){let hele=!inde||u.b>90000,[mx,my,mb]=udstræk(hele?null:SJÆLLAND),w=250,g=Math.round(hele?w*.82:w*.92),a=w/mb,hj=[[16,16],[KW-w-16,16],[KW-w-16,h-g-16],[16,h-g-16]].filter((q,i)=>!(ms&&i===ms.i)&&!(i===1&&T.nord)).map(([x,y])=>({x,y,n:st.filter(s=>s.v[0]>x-50&&s.v[0]<x+w+50&&s.v[1]>y-50&&s.v[1]<y+g+50).length})).sort((a,b)=>a.n-b.n)[0],ff=(x,y)=>[(x-mx)*a+w/2,g/2-(y-my)*a],[rx,ry]=ff(u.x,u.y),rb=Math.max(16,u.b*a),rh=Math.max(13,u.b*h/KW*a);
 indsat='<g transform="translate('+hj.x+' '+hj.y+')"><rect width="'+w+'" height="'+g+'" fill="'+F.vand+'"/>'+sti(fladeSti(DM,[0,4],ff,[2,2,w-2,g-2],[mx-mb/2,my-g/a/2,mx+mb/2,my+g/a/2],6,.8),'fill="'+F.land+'" stroke="'+F.kant+'" stroke-width=".6"')+'<rect width="'+w+'" height="'+g+'" fill="none" stroke="'+F.tekst+'" stroke-width="4"/><rect x="'+Math.round(rx-rb/2)+'" y="'+Math.round(ry-rh/2)+'" width="'+Math.round(rb)+'" height="'+Math.round(rh)+'" fill="'+F.mk+'" fill-opacity=".45" stroke="'+F.tekst+'" stroke-width="3"/></g>';opt.push([hj.x-8,hj.y-8,hj.x+w+8,hj.y+g+8])}
 /* Navne: vigtigste først, og intet overlap med markører eller andre navne */
 let brugt=new Set,fri=r=>r[0]>8&&r[2]<KW-8&&r[1]>8&&r[3]<h-8&&!opt.some(a=>ram(a,r));
@@ -97,7 +99,7 @@ if(!r)continue;opt.push(r);brugt.add(n);skrift+=tekst(r[4],r[5],n,z,t===6?F.vand
 if(T.vejnavne&&inde&&u.b<6500){let V=[];D.G.forEach((ix,g)=>{let n=vejnavn(g);if(!n)return;let bedst=null,z=26,w=n.length*z*.53+26;for(let i of ix){let kl=D.kl[i];if(kl>7||mini_&&kl>4&&u.b>3000||!rammer(D.L.box,i,m))continue;for(let q of linjeDele(D.L,i,f,[20,20,KW-20,h-20]))for(let a=0;a<q.length-2;a+=2){let v0=Math.atan2(q[a+3]-q[a+1],q[a+2]-q[a]),l=0,j=a;while(j<q.length-2){let v=Math.atan2(q[j+3]-q[j+1],q[j+2]-q[j])-v0;v=Math.abs(Math.atan2(Math.sin(v),Math.cos(v)));if(v>.16)break;l+=Math.hypot(q[j+2]-q[j],q[j+3]-q[j+1]);j+=2}if(l>w&&(!bedst||l>bedst.l))bedst={l,a:[q[a],q[a+1]],b:[q[j],q[j+1]],kl}}}if(bedst)V.push({n,w,...bedst})});
 let antal=0,set=new Set;for(let{n,w,a,b}of V.sort((a,b)=>a.kl-b.kl||b.l-a.l)){if(antal>=16||set.has(n))continue;let x=(a[0]+b[0])/2,y=(a[1]+b[1])/2,v=Math.atan2(b[1]-a[1],b[0]-a[0]);if(v>Math.PI/2)v-=Math.PI;if(v<-Math.PI/2)v+=Math.PI;let kasser=[];for(let d=-w/2+14;d<=w/2-14;d+=24)kasser.push([x+d*Math.cos(v)-15,y+d*Math.sin(v)-15,x+d*Math.cos(v)+15,y+d*Math.sin(v)+15]);if(!kasser.every(fri))continue;opt.push(...kasser);set.add(n);antal++;skrift+=tekst(x,y+9,n,26,F.tekst,'z',' font-weight="500" transform="rotate('+(v*180/Math.PI).toFixed(1)+' '+Math.round(x)+' '+Math.round(y)+')"')}}
 if(skrift)o+='<g text-anchor="middle" font-weight="600" fill="'+F.tekst+'" stroke="'+F.halo+'" stroke-width="7" stroke-linejoin="round" paint-order="stroke">'+skrift+'</g>';
-if(T.maal){let v=[100000,50000,20000,10000,5000,2000,1000,500,200,100].find(v=>v*k<360)||100,l=Math.round(v*k);o+='<path d="M34 '+(h-46)+'v14h'+l+'v-14" fill="none" stroke="'+F.tekst+'" stroke-width="5"/><text class="'+p+'q" x="'+(50+l)+'" y="'+(h-28)+'" font-size="30" fill="'+F.tekst+'" stroke="'+F.halo+'" stroke-width="7" paint-order="stroke">'+(v>=1000?v/1000+' km':v+' m')+'</text>'}
+if(ms){let{v,l,x,y}=ms;o+='<path d="M'+x+' '+y+'v14h'+l+'v-14" fill="none" stroke="'+F.tekst+'" stroke-width="5"/><text class="'+p+'q" x="'+(x+16+l)+'" y="'+(y+18)+'" font-size="30" fill="'+F.tekst+'" stroke="'+F.halo+'" stroke-width="7" paint-order="stroke">'+(v>=1000?v/1000+' km':v+' m')+'</text>'}
 if(T.nord)o+='<g transform="translate('+(KW-58)+' 20)"><path d="M0 0L18 52 0 42-18 52Z" fill="'+F.tekst+'" stroke="'+F.halo+'" stroke-width="4" paint-order="stroke"/><text y="86" font-size="34" font-weight="700" text-anchor="middle" fill="'+F.tekst+'" stroke="'+F.halo+'" stroke-width="7" paint-order="stroke">N</text></g>';
 o+=indsat;
 let ud=([x,y])=>x<-40||y<-40||x>KW+40||y>h+40;
@@ -124,20 +126,54 @@ const tidTekst=(d,t)=>[datoTekst(d),t?'kl. '+t.replace(':','.'):''].filter(Boole
 
 /* ---------- Udseende ---------- */
 const SKRIFT={system:['Systemets skrift',"system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif"],arial:['Arial eller Helvetica','Helvetica,Arial,sans-serif'],georgia:['Georgia',"Georgia,'Times New Roman',serif"],arv:['Avisens egen skrift',''],egen:['Anden skrift','']};
-const UDSTD={skrift:'system',egen:'',str:1,rub:1,tekst:'#231f20',bund:'#f7efe3',flade:'#fcf9f4',boks:'#ffffff',bar:'#231f20',accent:'#f58b1b',knap:'#f58b1b',luft:'normal',maks:0,korth:'',hjoerne:9,kilde:'stop',numre:true,nav:true};
+/* Skabelonen bestemmer opstillingen, farvetemaet kun farver og skrift */
+const OPST={spor:{n:'Spor',t:'Numre som stationer på en linje'},linje:{n:'Linje',t:'En tynd linje viser, hvor langt man er'},bjaelke:{n:'Bjælke',t:'Numre på en farvet bjælke'},felt:{n:'Felt',t:'Kort og tekst i hver sit felt'}};
+const UDSTD={skab:'spor',skrift:'system',egen:'',str:1,rub:1,tekst:'#231f20',bund:'#f7efe3',flade:'#fcf9f4',boks:'#ffffff',bar:'#231f20',accent:'#f58b1b',knap:'#f58b1b',luft:'normal',maks:0,korth:'',hjoerne:9,kilde:'stop',numre:true,nav:true};
 const SKAB={sj:{n:'SJ',t:'Orange på creme som de andre værktøjer',u:{},stil:'lys',mark:'#f58b1b'},
 nyhed:{n:'Klassisk nyhed',t:'Hvid bund og blå knapper',u:{bund:'#ffffff',flade:'#f6f6f4',accent:'#0064af',knap:'#0064af'},stil:'lys',mark:'#0064af'},
-breaking:{n:'Breaking',t:'Rød bjælke og store rubrikker',u:{bund:'#ffffff',flade:'#f7f4f3',bar:'#b3121d',accent:'#231f20',knap:'#b3121d',rub:1.2,luft:'taet',hjoerne:0},stil:'graa',mark:'#b3121d'},
+breaking:{n:'Breaking',t:'Rødt og store rubrikker',u:{bund:'#ffffff',flade:'#f7f4f3',bar:'#b3121d',accent:'#231f20',knap:'#b3121d',rub:1.2,luft:'taet',hjoerne:0},stil:'graa',mark:'#b3121d'},
 reportage:{n:'Reportage',t:'Georgia, god luft og store billeder',u:{bund:'#fbfaf7',flade:'#f3f1ec',skrift:'georgia',accent:'#007365',knap:'#007365',bar:'#22302d',luft:'luftig',rub:1.2,str:1.1},stil:'lys',mark:'#007365'},
 historisk:{n:'Historisk fortælling',t:'Georgia på varm papirfarve',u:{bund:'#f3e8d2',flade:'#faf3e3',boks:'#fffaf0',skrift:'georgia',tekst:'#33261a',bar:'#4a3624',accent:'#8a4b1f',knap:'#8a4b1f',rub:1.1,hjoerne:3},stil:'almindelig',mark:'#8a4b1f'},
 minimal:{n:'Minimalistisk',t:'Hvidt, gråt og sort',u:{bund:'#ffffff',flade:'#ffffff',bar:'#ededed',accent:'#231f20',knap:'#231f20',hjoerne:0},stil:'minimal',mark:'#231f20'},
 moerk:{n:'Mørkt tema',t:'Mørk bund og mørkt kort',u:{bund:'#1f2023',flade:'#27282c',boks:'#34363b',tekst:'#f4ece0',bar:'#121315',accent:'#f58b1b',knap:'#f58b1b'},stil:'moerk',mark:'#f58b1b'}};
 const blend=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*t+parseInt(b.slice(i,i+2),16)*(1-t)).toString(16).padStart(2,'0')).join('');
 const kontrast=(a,b)=>{let x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
-function udseendeAf(P){let U={...UDSTD,...P.ud},d=.72;while(d<1&&(kontrast(blend(U.tekst,U.bund,d),U.bund)<4.6||kontrast(blend(U.tekst,U.flade,d),U.flade)<4.6))d+=.04;U.dæmp=blend(U.tekst,U.bund,Math.min(1,d));U.kant=blend(U.tekst,U.bund,.16);U.hov=blend(U.accent,U.boks,.25);U.påKnap=påFarve(U.knap);U.påAcc=påFarve(U.accent);U.påBar=påFarve(U.bar);U.fam=U.skrift==='egen'?U.egen.replace(/[^\p{L}\d ,'-]/gu,'').trim()+(U.egen.trim()?',':'')+'sans-serif':SKRIFT[U.skrift][1];U.pad={taet:14,normal:18,luftig:26}[U.luft];return U}
+function udseendeAf(P){let U={...UDSTD,...P.ud},d=.72;while(d<1&&(kontrast(blend(U.tekst,U.bund,d),U.bund)<4.6||kontrast(blend(U.tekst,U.flade,d),U.flade)<4.6||U.skab==='felt'&&kontrast(blend(U.tekst,U.bund,d),U.boks)<4.6))d+=.04;U.dæmp=blend(U.tekst,U.bund,Math.min(1,d));U.kant=blend(U.tekst,U.bund,.16);U.hov=blend(U.accent,U.boks,.25);U.påKnap=påFarve(U.knap);U.påAcc=påFarve(U.accent);U.påBar=påFarve(U.bar);U.fam=U.skrift==='egen'?U.egen.replace(/[^\p{L}\d ,'-]/gu,'').trim()+(U.egen.trim()?',':'')+'sans-serif':SKRIFT[U.skrift][1];U.pad={taet:14,normal:18,luftig:26}[U.luft];return U}
 const korth=P=>+(P.ud.korth||0)||FORM[P.form].h;
 
 /* ---------- CSS. p er fortællingens eget præfiks ---------- */
+/* a er det aktuelle stop, fo er dem før */
+function opstilling(r,p,U,h2){let n=r+' .'+p+'n',svag=blend(U.tekst,U.bund,.22);return{
+spor:`${n} label:first-child{justify-content:flex-start}
+${n} span{background:${U.boks};border:2px solid ${blend(U.tekst,U.bund,.5)};color:${U.tekst}}
+${n} label+label::after{content:'';position:absolute;right:50%;top:21px;width:100%;height:2px;background:${svag};pointer-events:none}
+${n} label:first-child+label::after{width:200%}
+${n} .${p}fo+label::after{background:${U.accent}}
+${n} .${p}fo span{border-color:${U.accent}}
+${n} label:not(.${p}a):hover span{background:${U.hov}}
+${n} .${p}a span{background:${U.accent};border-color:${U.tekst};color:${U.påAcc}}`,
+linje:`${r} .${p}r~* .${p}n{gap:0 4px;padding:0 ${U.pad}px}
+${n} label{height:28px}
+${n} label:first-child{grid-column:auto}
+${n} label:first-child span{padding:0}
+${n} span{width:100%;min-width:0;height:5px;padding:0;border-radius:3px;background:${svag};font-size:0}
+${n} .${p}fo span{background:${U.accent}}
+${n} label:not(.${p}a):hover span{background:${U.tekst}}
+${n} .${p}a span{height:11px;border-radius:6px;background:${U.accent}}`,
+bjaelke:`${n} label:first-child{justify-content:flex-start}
+${r} .${p}r~* .${p}n{background:${U.bar}}
+${n} span{color:${U.påBar}}
+${n} label:not(.${p}a):hover span{background:${blend(U.påBar,U.bar,.2)}}
+${n} .${p}a span{background:${U.accent};color:${U.påAcc}}`,
+felt:`${r} .${p}r~* .${p}n{margin:12px 12px 0;padding:2px 4px;border-radius:${h2}px;background:${blend(U.tekst,U.bund,.09)}}
+${n} label{height:40px}
+${n} span{width:100%;border-radius:${Math.max(0,h2-2)}px;color:${U.tekst}}
+${n} label:not(.${p}a):hover span{background:${blend(U.tekst,U.bund,.18)}}
+${n} .${p}a span{background:${U.boks};box-shadow:inset 0 0 0 2px ${U.accent}}
+${r} .${p}u.${p}u{background:${U.bund}}
+${r} .${p}u .${p}k{margin:12px 12px 0;border-radius:${h2}px}
+${r} .${p}j>.${p}b{margin:12px;background:${U.boks};border:1px solid ${U.kant};border-radius:${h2}px}
+${r} .${p}b .${p}e{background:${U.bund}}`}[U.skab]+'\n'}
 function css(p,P,metode,iframe,n){let r='#'+p,U=udseendeAf(P),lav=f=>Array.from({length:n+1},(_,i)=>f(i)).join(','),px=v=>Math.round(v*U.str*10)/10+'px',F=P.form,maks=U.maks||(F==='b'?760:1000),delt=F==='a'||F==='d',H=U.hjoerne,h2=Math.round(H*.78);
 return`${r}{all:revert;display:block;position:relative;container-type:inline-size;box-sizing:border-box;max-width:${iframe?'none':maks+'px'};margin:${iframe?0:'24px auto'};background:${U.bund};color:${U.tekst};font-size:16px;line-height:1.5;${U.fam?'font-family:'+U.fam+';':''}text-align:left;${iframe?'border:0;min-height:100vh;display:flex;flex-direction:column':`border:1px solid ${U.kant};border-radius:${H}px`};overflow:hidden}
 ${r} *:not(svg,svg *){all:revert;box-sizing:border-box;font-family:inherit}
@@ -145,12 +181,13 @@ ${r} *:not(svg,svg *)::before,${r} *:not(svg,svg *)::after{content:none}
 ${r} li::marker{color:inherit;font-weight:inherit}
 ${r} svg{display:block!important;width:100%!important;height:auto!important;max-width:none!important;margin:0!important}
 ${metode==='klik'?`${r} .${p}r{display:block!important;position:absolute;left:0;top:0;width:1px;height:100%;margin:0;opacity:0;pointer-events:none;appearance:none}
-${r} .${p}r~* .${p}n{display:flex!important;flex-wrap:wrap;gap:6px;padding:10px;background:${U.bar}}
-${r} .${p}n label{display:block;padding:7px 13px;min-width:40px;text-align:center;background:${U.boks};color:${U.tekst};border-radius:${h2}px;font-size:15px;font-weight:600;line-height:1.5;cursor:pointer}
-${r} .${p}n label:hover{background:${U.hov}}
-${r} .${p}n .${p}a{background:${U.accent};color:${U.påAcc};text-decoration:underline;text-underline-offset:3px}
-${r} .${p}r:focus-visible~* .${p}a{outline:3px solid ${U.påBar==='#ffffff'?'#fff':U.tekst};outline-offset:2px}
-${r} .${p}ps{display:grid;grid-template-columns:minmax(0,1fr)${iframe?';flex:1':''}}
+${r} .${p}r~* .${p}n{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(${{linje:24,felt:32}[U.skab]||36}px,1fr));padding:6px 8px;overflow:hidden;background:${U.bund}}
+${r} .${p}n label{display:flex;align-items:center;justify-content:center;position:relative;height:44px;font-size:15px;font-weight:600;line-height:1;cursor:pointer}
+${r} .${p}n label:first-child{grid-column:span 2}
+${r} .${p}n span{display:flex;align-items:center;justify-content:center;position:relative;z-index:1;min-width:32px;height:32px;padding:0 4px;border-radius:16px}
+${r} .${p}n label:first-child span{padding:0 9px}
+${r} .${p}r:focus-visible~* .${p}a span{outline:3px solid ${U.skab==='bjaelke'&&U.påBar==='#ffffff'?'#fff':U.tekst};outline-offset:2px}
+${opstilling(r,p,U,h2)}${r} .${p}ps{display:grid;grid-template-columns:minmax(0,1fr)${iframe?';flex:1':''}}
 ${r} .${p}r~* .${p}p,${r} .${p}r~.${p}ps>.${p}p{grid-area:1/1;visibility:hidden;opacity:0}
 ${lav(i=>`${r}-r${i}:checked~* .${p}p${i}`)}{visibility:visible!important;opacity:1!important}
 ${r} .${p}r~* .${p}h{display:block!important;position:absolute;width:44px;height:44px;transform:translate(-50%,-50%);border-radius:50%;cursor:pointer;font-size:0}
@@ -242,7 +279,7 @@ if(stat){let B=x=>x?'<div style="display:block;float:none;border:0;margin:0;padd
 return'<section '+aria+' style="display:block;padding:0;max-width:'+(iframe?'none':(U.maks||700)+'px')+';margin:'+(iframe?0:'24px auto')+';background:'+U.bund+';'+(iframe?'border:0':'border:1px solid '+U.kant+';border-radius:'+U.hjoerne+'px')+';overflow:hidden">'+B(intro())+kortDel(-1)+S.map((s,i)=>'<div style="display:block;float:none;margin:0;padding:0;border:0;border-top:1px solid '+U.kant+'">'+kortDel(i)+B(stop(s,i))+'</div>').join('')+'</section>'}
 let stil='<style>'+css(p,P,metode,iframe,n)+'</style>',hoved='<section id="'+p+'" '+aria+'>'+stil;
 if(metode==='fold')return hoved+'<div class="'+p+'p"><div class="'+p+'j">'+kortDel(-1)+'<div class="'+p+'b">'+intro()+'</div></div></div>'+S.map((s,i)=>'<details class="'+p+'d" name="'+p+'-d"'+(i?'':' open')+'><summary><span class="'+p+'i">'+mærke(P,i)+'</span> '+(F==='e'&&(s.dato||s.tid)?'<small>'+tidTekst(s.dato,s.tid)+'</small> ':'')+esc(navnAf(s))+'</summary><div class="'+p+'p"><div class="'+p+'j">'+(F==='d'?'':kortDel(i))+'<div class="'+p+'b">'+stop(s,i)+'</div></div></div></details>').join('')+'</section>';
-let til=(i,t,k='')=>'<label for="'+p+'-r'+i+'"'+(k?' class="'+p+k+'"':'')+'>'+t+'</label>',numre=a=>n&&U.numre&&F!=='e'?'<div '+SK+' class="'+p+'n">'+Array.from({length:n+1},(_,i)=>til(i,i?mærke(P,i-1):'Oversigt',i===a?'a':'')).join('')+'</div>':'';
+let til=(i,t,k='',ti='')=>'<label for="'+p+'-r'+i+'"'+(k?' class="'+p+k+'"':'')+(ti?' title="'+esc(ti)+'"':'')+'>'+t+'</label>',numre=a=>n&&U.numre&&F!=='e'?'<div '+SK+' class="'+p+'n">'+Array.from({length:n+1},(_,i)=>til(i,'<span>'+(i?mærke(P,i-1):'Oversigt')+'</span>',i===a?'a':i<a?'fo':'',i?navnAf(S[i-1]):'')).join('')+'</div>':'';
 let panel=(i,kort,ind,nav)=>'<div class="'+p+'p '+p+'p'+i+'">'+numre(i)+'<div class="'+p+'j">'+kort+'<div class="'+p+'b">'+ind+(nav&&U.nav?'<div '+SK+' class="'+p+'g">'+nav+'</div>':'')+'</div></div></div>';
 let ps='<div class="'+p+'ps">'+panel(0,F==='d'?'':kortDel(-1),intro(),n?til(1,'Start turen','f'):'')+S.map((s,i)=>panel(i+1,F==='d'?'':kortDel(i),stop(s,i),til(i,i?'Forrige':'Oversigt')+til((i+2)%(n+1),i===n-1?'Til oversigten':'Næste','f'))).join('')+'</div>';
 if(F==='d')ps='<div class="'+p+'do">'+kortDel(-1,true)+ps+'</div>';
@@ -263,7 +300,7 @@ S.forEach((s,j)=>{let i=P.stop.indexOf(s),n='Stop '+(j+1)+(s.sted?' ('+s.sted+')
 if(!s.rubrik.trim())adv.push({t:n+' mangler en rubrik.',i});if(!s.tekst.trim()&&!s.fakta.trim()&&!s.citat.trim())adv.push({t:n+' har ingen tekst.',i});if(slørR(s)&&harSted(s)){let alt=fold([s.sted,s.over,s.rubrik,s.tekst,s.fakta,s.citat,s.kilde,s.linktekst,s.link,P.titel,P.over,P.manchet,P.tekst,P.slut].join(' ')),a=fold((s.adresse||'').split(',')[0].trim()),vej=a.replace(/\s+\d+\s*[a-z]?$/,'');if(a&&(alt.includes(a)||vej.length>4&&alt.includes(vej)))fejl.push({t:n+' er sløret, men vejen eller adressen står i teksten.',i});for(let o of S)if(o!==s&&harSted(o)&&!slørR(o)&&Math.hypot(xy(o)[0]-xy(s)[0],xy(o)[1]-xy(s)[1])<150)fejl.push({t:n+' er sløret, men stop '+(S.indexOf(o)+1)+' viser næsten samme sted præcist.',i});for(let t of P.tegn)if(tegnPunkter(t).some(q=>Math.hypot(q[0]-xy(s)[0],q[1]-xy(s)[1])<150)||t.t==='cirkel'&&t.l[0]&&Math.hypot(PROJ.frem(t.l[0])[0]-xy(s)[0],PROJ.frem(t.l[0])[1]-xy(s)[1])<150)fejl.push({t:n+' er sløret, men en tegning peger på det præcise sted.',i});for(let o of[s,S[j+1]])if(o&&o.bane.some(q=>Math.hypot(PROJ.frem(q)[0]-xy(s)[0],PROJ.frem(q)[1]-xy(s)[1])<150)&&(o.vej||P.rute.type)==='manuel')fejl.push({t:n+' er sløret, men den tegnede rute går forbi det præcise sted.',i})}
 if(s.link.trim()&&!godtLink(s.link))fejl.push({t:n+' har et ugyldigt link.',i});if(s.citat.trim()&&!s.citatperson.trim())adv.push({t:n+' har et citat uden person.',i})});let U=udseendeAf(P),bn=(o,i,n)=>o.billeder.forEach((b,j)=>{let x=n+', billede '+(j+1);if(!b.medie&&!httpsLink(b.url))fejl.push({t:x+' har ingen gyldig adresse.',i,m:1});else if(b.medie&&!MEDIE.has(b.medie))fejl.push({t:x+' mangler i browseren. Hent billedet igen.',i,m:1});if(!b.foto.trim())adv.push({t:x+' mangler fotograf.',i,m:1});if(!b.alt.trim()&&!b.pynt)adv.push({t:x+' mangler en alternativ tekst til blinde og svagtseende.',i,m:1});let k=b.medie&&FÆRDIG.get(færdigNøgle(b,P));if(k&&kbAf(k.d)>350)adv.push({t:x+' fylder '+kbAf(k.d)+' kB.',i,m:1})});bn(P,-1,'Introduktionen');S.forEach((s,j)=>{let i=P.stop.indexOf(s),n='Stop '+(j+1);bn(s,i,n);for(let k of['video','lyd'])if(s[k].trim()&&!httpsLink(s[k]))fejl.push({t:n+' har en ugyldig adresse til '+k+'. Den skal begynde med https://.',i,m:1})});
 if(P.medie.mode==='ekstern'&&alleBilleder(P).some(b=>b.medie)&&!httpsLink(P.medie.mappe))fejl.push({t:'Billederne skal ligge uden for koden, men adressen på mappen mangler. De lægges i koden indtil da.',i:-1,m:1});
-if(kontrast(U.tekst,U.bund)<4.5||kontrast(U.tekst,U.boks)<4.5)fejl.push({t:'Teksten har for lav kontrast til baggrunden.',i:-1,u:1});for(let[a,b,n]of[[U.knap,U.bund,'Knapfarven'],[U.accent,U.bar,'Accentfarven på bjælken']])if(kontrast(a,b)<1.5)adv.push({t:n+' er svær at skelne fra baggrunden.',i:-1,u:1});if(P.form!=='c'&&P.metode==='klik'&&!U.nav&&!U.numre&&P.form!=='e')fejl.push({t:'Både numre og Forrige/Næste er slået fra. Så kan læseren kun bruge markørerne på kortet.',i:-1,u:1});
+if(kontrast(U.tekst,U.bund)<4.5||kontrast(U.tekst,U.boks)<4.5)fejl.push({t:'Teksten har for lav kontrast til baggrunden.',i:-1,u:1});for(let[a,b,n]of[[U.knap,U.bund,'Knapfarven'],...(U.numre&&P.form!=='e'?[[U.accent,U.skab==='bjaelke'?U.bar:U.skab==='felt'?U.boks:U.bund,'Accentfarven i rækken med numre']]:[])])if(kontrast(a,b)<1.5)adv.push({t:n+' er svær at skelne fra baggrunden.',i:-1,u:1});if(P.form!=='c'&&P.metode==='klik'&&!U.nav&&!U.numre&&P.form!=='e')fejl.push({t:'Både numre og Forrige/Næste er slået fra. Så kan læseren kun bruge markørerne på kortet.',i:-1,u:1});
 if(P.form==='e'){let t=S.map(s=>s.dato+(s.tid?'T'+s.tid:''));if(S.some(s=>!s.dato&&!s.tid))adv.push({t:'Tidslinjen har stop uden dato og klokkeslæt.',i:P.stop.indexOf(S.find(s=>!s.dato&&!s.tid))});t.forEach((x,j)=>{if(j&&x&&t[j-1]&&S[j].dato&&S[j-1].dato&&x<t[j-1].slice(0,x.length))adv.push({t:'Stop '+(j+1)+' ligger før stop '+j+' i tid.',i:P.stop.indexOf(S[j])})})}
 for(let b of ben(P))if(b.fejl)fejl.push({t:'Vejen til stop '+(b.i+1)+' mangler. '+b.fejl,i:P.stop.indexOf(b.s)});for(let t of P.tegn)if(t.ved&&!S.some(s=>s.id===t.ved))adv.push({t:'En tegning er knyttet til et stop, der er skjult eller slettet.'});return{fejl,adv}}
 /* Punkter på vandet tæt på de fem kommuner er også dækket */
