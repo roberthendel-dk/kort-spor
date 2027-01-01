@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="%CSP%">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#231f20">
+<title>KORTSPOR</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23231f20'/%3E%3Cpath d='M9 23 16 15l7-6' stroke='%23fff' stroke-width='2' stroke-dasharray='2 2.5'/%3E%3Ccircle cx='9' cy='23' r='4' fill='%23f58b1b'/%3E%3Ccircle cx='23' cy='9' r='4' fill='%23f58b1b'/%3E%3C/svg%3E">
+<style>/*%STYLE%*/</style>
+</head>
+<body>
+<header><strong>KORTSPOR</strong><small>Geografiske fortællinger</small><button id="kopier" class="hoved" disabled>Kopiér indlejringskode</button></header>
+<div id="bar">
+<div id="faner" role="tablist" aria-label="Faner"></div>
+<div class="rk"><button id="fortryd" disabled title="Ctrl/⌘ + Z">Fortryd</button><button id="gentag" disabled title="Ctrl/⌘ + Skift + Z">Gentag</button>
+<details id="mere"><summary>Mere</summary><div id="meremenu"><button id="nyt">Nyt projekt</button><button id="aabn">Åbn projekt</button><button id="gem">Gem projekt som fil</button><button id="demo">Hent demonstrationen</button><button id="hjaelp">Hjælp</button><button id="tema">Mørkt tema</button><button id="om">Om værktøjet</button></div></details></div>
+</div>
+<div id="msg" role="status" aria-live="polite" hidden><span></span><button>OK</button></div>
+<main id="app">
+<aside id="venstre">
+<div class="hd"><h2>Stop <span class="maerke" id="antal">0</span></h2><small id="gemt" role="status"></small></div>
+<button id="introknap" class="stop"><span class="nr">i</span><span class="nv"><b></b><small>Introduktion og oversigtskort</small></span></button>
+<ol id="stopliste" aria-label="Stop"></ol>
+<button id="tilfoej" class="fuld">Tilføj stop</button>
+<div id="stopknapper" class="rk"><button id="op">Flyt op</button><button id="ned">Flyt ned</button><button id="dupliker">Dupliker</button><button id="skjul">Skjul</button><button id="slet">Slet</button></div>
+</aside>
+<article id="red">
+<section class="boks" id="kortboks">
+<div class="kortbar"><div class="find"><label class="sr" for="find">Søg efter sted</label><input id="find" type="search" autocomplete="off" placeholder="Søg adresse, vej, by eller koordinat" role="combobox" aria-expanded="false" aria-controls="hits"><ul id="hits" role="listbox" aria-label="Søgeresultater" hidden></ul></div>
+<label class="sr" for="genvej">Gå til område</label><select id="genvej"><option value="">Gå til …</option></select><button id="placer" aria-pressed="false">Placér ved klik</button></div>
+<div id="kort" tabindex="0" role="application" aria-label="Kort. Piletaster flytter, plus og minus zoomer."><canvas></canvas><div id="ramme" aria-hidden="true"><span>Læserens udsnit</span></div><div id="pins"></div><div id="zoom"><button data-z="0.5" aria-label="Zoom ind">+</button><button data-z="2" aria-label="Zoom ud">−</button><button id="alle" aria-label="Vis alle stop" title="Vis alle stop">⤢</button></div><small id="kred">© OpenStreetMap-bidragydere</small></div>
+<div class="rk under"><p id="khjaelp"></p><button id="laas"></button><button id="nulstil" hidden>Nulstil udsnit</button></div>
+</section>
+<section class="boks" id="felter"></section>
+</article>
+<section id="laes" class="boks" hidden></section>
+<section id="eks" hidden></section>
+</main>
+<p id="lokalt">Dit projekt bliver i browseren på din computer.</p><p id="version"></p>
+<input type="file" id="fil" accept=".json,application/json" hidden>
+<dialog id="dlg" aria-labelledby="dlgt"></dialog>
+<noscript>KORTSPOR kræver, at JavaScript er slået til. Den færdige fortælling gør ikke.</noscript>
+<!--%DATA%-->
+<script>/*%SCRIPT%*/</script>
+</body>
+</html>
