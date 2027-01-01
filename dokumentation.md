@@ -68,7 +68,7 @@ GPX, KML, GeoJSON og CSV under Mere. Tidspunkter i GPX gemmes ikke. CSV bruger o
 ## Læserformer
 Klassisk, Kort øverst, Oversigtskort (ét kort, mindst kode), Tidslinje, Kort med tekstboks og Lodret fortælling. I "Kort med tekstboks" rykkes stedet til venstre, så teksten ikke dækker det. Har du selv valgt udsnittet, bruges det uændret.
 
-Alle stop får samme højde, så artiklen ikke hopper. Forrige og Næste ligger fast i bunden, så de er samme sted ved alle stop. Er ét stop meget længere end de andre, bliver der luft under de korte.
+Alle stop får samme højde, så artiklen ikke hopper. Forrige og Næste ligger fast i bunden, så de er samme sted ved alle stop. På smalle skærme er fortællingen højst 86 procent af skærmens højde. Numre, kort og knapper bliver stående, og teksten ruller imellem dem. I en iframe styres højden af iframens egen style. Er ét stop meget længere end de andre, bliver der luft under de korte.
 
 ## Udseende
 Fire skabeloner bestemmer opstillingen: Spor, Linje, Bjælke og Felt. De virker, når læseren klikker sig frem. Syv farvetemaer bestemmer farver og skrift og lader skabelonen stå. Projekter fra før version 0.5 åbner med Spor. Dertil kommer frie farver, skrift, størrelser, afstande og opstilling. "Avisens egen skrift" virker kun uden iframe. En anden skrift skal allerede være på avisens side. Kontrollen fanger for lav kontrast.

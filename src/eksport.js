@@ -10,7 +10,7 @@ const FARVENAVN={land:'Land',vand:'Vand',skov:'Skov',by:'Bebyggelse',vej:'Veje'}
 /* Den valgte stil med journalistens egne farver oven på */
 function stilAf(P){let K=P.kort,F={...(STILE[K.stil]||STILE.lys)},E=K.farver;for(let k in FARVENAVN)if(hex(E[k])){if(k==='vej')F.vej=F.vej.map(v=>[...v.slice(0,3),E.vej]);else F[k]=E[k]}F.mk=hex(K.mfarve)?K.mfarve:ACC;F.rute=hex(P.rute.farve)?P.rute.farve:'#0064af';return F}
 const lum=h=>{let c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]},påFarve=h=>lum(h)>.22?'#231f20':'#ffffff';
-const FORM={a:{n:'Klassisk',h:1000},b:{n:'Kort øverst',h:760},c:{n:'Lodret fortælling',h:800},d:{n:'Oversigtskort',h:1000},e:{n:'Tidslinje',h:800},f:{n:'Kort med tekstboks',h:800}},KW=1280,ACC='#f58b1b';
+const FORM={a:{n:'Klassisk',h:720},b:{n:'Kort øverst',h:720},c:{n:'Lodret fortælling',h:800},d:{n:'Oversigtskort',h:720},e:{n:'Tidslinje',h:720},f:{n:'Kort med tekstboks',h:800}},KW=1280,ACC='#f58b1b';
 const SORT='#231f20';
 const mærke=(P,i)=>P.kort.mark==='bogstav'?(i<26?String.fromCharCode(65+i):String(i+1)):String(i+1);
 const harSted=s=>Number.isFinite(s.lat)&&Number.isFinite(s.lon);
@@ -81,7 +81,7 @@ let gs=tegnPunkter(t);if(t.tekst&&Math.hypot(Math.max(...gs.map(a=>a[0]))-Math.m
 /* Forbindelser mellem stop. Kun de synlige stykker kommer med i koden */
 for(let b of ben(P)){if(!b.p||P.rute.gradvis&&aktiv!=null&&b.i>aktiv)continue;let q=[];for(let i=0;i<b.p.length;i+=2)q.push(...f(b.p[i],b.p[i+1]));let d=klipLinje(q,c).map(a=>stiTekst(forenkl(a,1.2))).join('');if(b.t==='lige'||b.t==='bue')o+=sti(d,'stroke="'+F.tekst+'" stroke-width="5" stroke-dasharray="2 13"');else o+=sti(d,'stroke="'+F.halo+'" stroke-width="15"')+sti(d,'stroke="'+F.rute+'" stroke-width="9"')}
 o+='</g>';
-let M=T.mark,Z=T.mstr||1,nål=M==='naal',prik=M==='punkt',R=(prik?17:36)*Z,st=syn.map((s,i)=>({i,s,q:harSted(s)?f(...vist(s)):null})).filter(s=>s.q);spred(st,aktiv,h,(prik?40:nål?72:84)*Z);
+let M=T.mark,Z=T.mstr||1,nål=M==='naal',prik=M==='punkt',R=(prik?17:36)*Z,st=syn.map((s,i)=>({i,s,q:harSted(s)?f(...vist(s)):null})).filter(s=>s.q);spred(st,aktiv,h,(prik?40:nål?72:98)*Z);
 for(let{s,i,q:[x,y]}of st){let r=slørR(s)*k;if(r&&x+r>0&&x-r<KW&&y+r>0&&y-r<h)o+='<circle cx="'+Math.round(x)+'" cy="'+Math.round(y)+'" r="'+Math.round(r)+'" fill="'+(hex(s.farve)?s.farve:F.mk)+'" fill-opacity=".22" stroke="'+F.tekst+'" stroke-width="4" stroke-dasharray="12 10"/>'}
 for(let e of st){let[x,y]=e.v;opt.push(e.boks=nål?[x-44*Z,y-104*Z,x+44*Z,y+14]:[x-R-26,y-R-26,x+R+26,y+R+26])}
 /* Målestokken lægges i det hjørne, hvor færrest markører dækker den. Hjørner: 0 øverst til venstre, 1 øverst til højre, 2 og 3 nederst til højre og venstre */
@@ -110,7 +110,7 @@ prik?(i===aktiv?'<circle r="31" fill="none" stroke="'+F.tekst+'" stroke-width="5
 (i===aktiv?'<circle r="50" fill="none" stroke="'+F.tekst+'" stroke-width="6"/>':'')+'<circle r="36" fill="'+far+'" stroke="'+kant+'" stroke-width="5"'+om+'/><text y="14" font-size="'+(t.length>2?30:40)+'" font-weight="700" text-anchor="middle" fill="'+tf+'">'+t+'</text>')+'</g></g>'}
 return{svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+KW+' '+h+'" width="100%" role="img" aria-label="'+esc(navn)+'" font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif" style="display:block;width:100%;height:auto">'+o+'</svg>',pkt:st.map(({i,v:[x,y]})=>({i,x:100*x/KW,y:100*(nål?y-54*Z:y)/h})),grov:!inde}}
 /* Forklaringen under kortet. En lige eller buet linje må aldrig fremstå som en kørt rute */
-function rutenote(P){let t=new Set(ben(P).filter(b=>b.p).map(b=>b.t)),u=[];if(t.has('lige')||t.has('bue'))u.push('Den prikkede linje viser rækkefølgen, ikke en rute.');if(['bil','cykel','gang'].some(x=>t.has(x)))u.push('Ruten er beregnet ad vejnettet og viser ikke nødvendigvis, hvor nogen har kørt eller gået.');if(t.has('tog'))u.push('Ruten følger jernbanen.');if(t.has('manuel'))u.push('Ruten er indtegnet af redaktionen.');return u.join(' ')}
+function rutenote(P){let t=new Set(ben(P).filter(b=>b.p).map(b=>b.t)),u=[];if(t.has('lige')||t.has('bue'))u.push('Den prikkede linje er ikke en rute.');if(['bil','cykel','gang'].some(x=>t.has(x)))u.push('Ruten er beregnet ad vejnettet og viser ikke nødvendigvis, hvor nogen har kørt eller gået.');if(t.has('tog'))u.push('Ruten følger jernbanen.');if(t.has('manuel'))u.push('Ruten er indtegnet af redaktionen.');return u.join(' ')}
 
 /* ---------- Tekst ---------- */
 const godtLink=u=>{try{let x=new URL(/^[\w.-]+\.[a-zæøå]{2,}([/?#]|$)/i.test(u.trim())?'https://'+u.trim():u.trim());return/^(https?|mailto):$/.test(x.protocol)?x.href:''}catch{return''}};
@@ -174,6 +174,18 @@ ${r} .${p}u.${p}u{background:${U.bund}}
 ${r} .${p}u .${p}k{margin:12px 12px 0;border-radius:${h2}px}
 ${r} .${p}j>.${p}b{margin:12px;background:${U.boks};border:1px solid ${U.kant};border-radius:${h2}px}
 ${r} .${p}b .${p}e{background:${U.bund}}`}[U.skab]+'\n'}
+/* På smalle skærme må fortællingen ikke blive højere end skærmen. Numre, kort og knapper bliver stående, og teksten ruller imellem dem. Kræver .r~, så alt stadig vises, hvis CMS'et fjerner radioknapperne.
+I en iframe er vh iframens egen højde. Den sættes af iframeKode, så her skal fortællingen blot fylde den ud */
+const SKÆRM='max(440px,min(700px,86svh))';
+function smal(r,p,U,F,iframe){let bag=U.skab==='felt'?U.boks:U.bund,y=F==='d'||F==='e',ydre=r+' .'+p+'r~.'+p+(y?'do':'ps'),ps=r+(y?' .'+p+'r~.'+p+'do>.':' .'+p+'r~.')+p+'ps';return`@container (max-width:639px){${ydre}{${iframe?'height:100vh;flex:none':'max-height:'+SKÆRM}}
+${y?`${ydre}{display:flex;flex-direction:column}${ydre}>*{flex:none}${ps}{flex:0 1 auto;${iframe?'flex-grow:1;':''}min-height:0}`:''}
+${ps}{grid-template-rows:minmax(0,1fr)}
+${ps} .${p}p{display:flex;flex-direction:column;min-height:0}
+${ps} .${p}j{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+${ps} .${p}n,${ps} .${p}u,${ps} .${p}g{flex:none}
+${ps} .${p}b{flex:1 1 auto;min-height:0;padding:12px ${U.pad}px}
+${ps} .${p}sc{flex:0 1 auto;min-height:0;overflow-y:auto;background:linear-gradient(${bag}00,${bag} 75%) 0 100%/100% 44px no-repeat local,linear-gradient(${bag}00,${blend(U.tekst,bag,.28)}) 0 100%/100% 12px no-repeat scroll}
+${ps} .${p}g{padding-top:10px}}`}
 function css(p,P,metode,iframe,n){let r='#'+p,U=udseendeAf(P),lav=f=>Array.from({length:n+1},(_,i)=>f(i)).join(','),px=v=>Math.round(v*U.str*10)/10+'px',F=P.form,maks=U.maks||(F==='b'?760:1000),delt=F==='a'||F==='d',H=U.hjoerne,h2=Math.round(H*.78);
 return`${r}{all:revert;display:block;position:relative;container-type:inline-size;box-sizing:border-box;max-width:${iframe?'none':maks+'px'};margin:${iframe?0:'24px auto'};background:${U.bund};color:${U.tekst};font-size:16px;line-height:1.5;${U.fam?'font-family:'+U.fam+';':''}text-align:left;${iframe?'border:0;min-height:100vh;display:flex;flex-direction:column':`border:1px solid ${U.kant};border-radius:${H}px`};overflow:hidden}
 ${r} *:not(svg,svg *){all:revert;box-sizing:border-box;font-family:inherit}
@@ -194,8 +206,9 @@ ${r} .${p}r~* .${p}h{display:block!important;position:absolute;width:44px;height
 ${r} .${p}h:hover{box-shadow:0 0 0 3px ${SORT}}
 ${r} .${p}r~* .${p}g{display:flex!important;justify-content:space-between;gap:8px;margin-top:auto;padding-top:6px}
 ${r} .${p}g label{padding:10px 14px;border:1px solid ${blend(U.tekst,U.bund,.35)};border-radius:${h2}px;background:${U.boks};color:${U.tekst};font-size:15px;font-weight:600;cursor:pointer}
-${r} .${p}g label:hover{background:${U.hov};color:${U.tekst}}
+${r} .${p}g label:not(.${p}f):hover{background:${U.hov};color:${U.tekst}}
 ${r} .${p}g .${p}f{margin-left:auto;background:${U.knap};border-color:${U.knap};color:${U.påKnap}}
+${r} .${p}g .${p}f:hover{text-decoration:underline;text-underline-offset:3px}
 ${F==='d'?`${lav(i=>`${r}-r${i}:checked~* .${p}h${i}`)}{box-shadow:0 0 0 4px #fff,0 0 0 8px ${SORT}}
 ${r} .${p}r:focus-visible~.${p}do{outline:3px solid ${U.tekst};outline-offset:-3px}`:''}
 ${F==='e'?`${r} .${p}r~* .${p}ti{display:flex!important;gap:0;overflow-x:auto;background:${U.flade};border-bottom:1px solid ${U.kant};padding:6px}
@@ -248,7 +261,7 @@ ${delt?`@container (min-width:640px){${r} .${p}j{display:grid;grid-template-colu
 ${F==='d'&&metode==='klik'?`${r} .${p}do{display:block}@container (min-width:640px){${r} .${p}do{display:grid;grid-template-columns:minmax(0,58fr) minmax(0,42fr)${iframe?';flex:1':''}}${r} .${p}do .${p}j{display:flex}}`:''}
 ${F==='e'&&metode==='klik'?`@container (min-width:640px){${r} .${p}do{display:grid;grid-template-columns:minmax(0,31fr) minmax(0,69fr)${iframe?';flex:1':''}}${r} .${p}r~* .${p}ti{display:block!important;border-bottom:0;border-right:1px solid ${U.kant};overflow:visible;padding:8px}${r} .${p}ti label{max-width:none}${r} .${p}ti label:not(:last-child)::after{content:'';position:absolute;left:15px;top:28px;bottom:-12px;width:2px;background:${U.kant}}}`:''}
 ${F==='f'?`@container (min-width:640px){${r} .${p}j{display:grid}${r} .${p}j>*{grid-area:1/1;min-width:0}${r} .${p}c{max-width:50%}${r} .${p}u~.${p}b{align-self:stretch;position:relative;z-index:1;justify-self:end;width:43%;margin:18px;padding:${U.pad}px;background:${U.bund};border:1px solid ${U.kant};border-radius:${H}px}}`:''}
-@container (max-width:480px){${r} .${p}m{transform:scale(1.5)}${r} text.${p}y{font-size:50px}${r} text.${p}q{font-size:44px}${r} text.${p}z{display:none}}`.replace(/\n/g,'')}
+${metode==='klik'?smal(r,p,U,F,iframe):''}@container (max-width:480px){${r} .${p}c{font-size:11px}${r} .${p}m{transform:scale(1.35)}${r} text.${p}y{font-size:50px}${r} text.${p}q{font-size:44px}${r} text.${p}z{display:none}}`.replace(/\n/g,'')}
 
 /* ---------- Fortællingen. Metode: klik, fold eller statisk ---------- */
 /* Skjuler knapper, hvis CMS'et fjerner CSS-blokken. Attributten hidden kan ikke bruges: sider med Tailwind tvinger den skjult med !important i et @layer, og det slår al anden CSS */
@@ -280,13 +293,14 @@ return'<section '+aria+' style="display:block;padding:0;max-width:'+(iframe?'non
 let stil='<style>'+css(p,P,metode,iframe,n)+'</style>',hoved='<section id="'+p+'" '+aria+'>'+stil;
 if(metode==='fold')return hoved+'<div class="'+p+'p"><div class="'+p+'j">'+kortDel(-1)+'<div class="'+p+'b">'+intro()+'</div></div></div>'+S.map((s,i)=>'<details class="'+p+'d" name="'+p+'-d"'+(i?'':' open')+'><summary><span class="'+p+'i">'+mærke(P,i)+'</span> '+(F==='e'&&(s.dato||s.tid)?'<small>'+tidTekst(s.dato,s.tid)+'</small> ':'')+esc(navnAf(s))+'</summary><div class="'+p+'p"><div class="'+p+'j">'+(F==='d'?'':kortDel(i))+'<div class="'+p+'b">'+stop(s,i)+'</div></div></div></details>').join('')+'</section>';
 let til=(i,t,k='',ti='')=>'<label for="'+p+'-r'+i+'"'+(k?' class="'+p+k+'"':'')+(ti?' title="'+esc(ti)+'"':'')+'>'+t+'</label>',numre=a=>n&&U.numre&&F!=='e'?'<div '+SK+' class="'+p+'n">'+Array.from({length:n+1},(_,i)=>til(i,'<span>'+(i?mærke(P,i-1):'Oversigt')+'</span>',i===a?'a':i<a?'fo':'',i?navnAf(S[i-1]):'')).join('')+'</div>':'';
-let panel=(i,kort,ind,nav)=>'<div class="'+p+'p '+p+'p'+i+'">'+numre(i)+'<div class="'+p+'j">'+kort+'<div class="'+p+'b">'+ind+(nav&&U.nav?'<div '+SK+' class="'+p+'g">'+nav+'</div>':'')+'</div></div></div>';
+let panel=(i,kort,ind,nav)=>'<div class="'+p+'p '+p+'p'+i+'">'+numre(i)+'<div class="'+p+'j">'+kort+'<div class="'+p+'b"><div class="'+p+'sc">'+ind+'</div>'+(nav&&U.nav?'<div '+SK+' class="'+p+'g">'+nav+'</div>':'')+'</div></div></div>';
 let ps='<div class="'+p+'ps">'+panel(0,F==='d'?'':kortDel(-1),intro(),n?til(1,'Start turen','f'):'')+S.map((s,i)=>panel(i+1,F==='d'?'':kortDel(i),stop(s,i),til(i,i?'Forrige':'Oversigt')+til((i+2)%(n+1),i===n-1?'Til oversigten':'Næste','f'))).join('')+'</div>';
 if(F==='d')ps='<div class="'+p+'do">'+kortDel(-1,true)+ps+'</div>';
 if(F==='e')ps='<div class="'+p+'do"><div '+SK+' class="'+p+'ti">'+(n?til(0,'<b>Oversigt</b>','ti0'):'')+S.map((s,i)=>til(i+1,'<small>'+(tidTekst(s.dato,s.tid)||'Stop '+mærke(P,i))+'</small><b>'+esc(navnAf(s))+'</b>','ti'+(i+1))).join('')+'</div>'+ps+'</div>';
 return hoved+Array.from({length:n+1},(_,i)=>'<input '+SK+' type="radio" name="'+p+'-v" id="'+p+'-r'+i+'" class="'+p+'r" aria-label="'+(i?'Stop '+i+': '+esc(navnAf(S[i-1])):'Oversigt')+'"'+(i?'':' checked')+'>').join('')+ps+'</section>'}
 const helSide=(t,k,ramme,bund='#f7efe3')=>'<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(t||'Geografisk fortælling')+'</title>'+(ramme?'<base target="_blank">':'')+'</head><body style="margin:0;background:'+bund+'">'+k+'</body></html>';
-const iframeKode=(t,side,h)=>'<iframe title="'+esc(t||'Geografisk fortælling')+'" width="100%" height="'+h.smal+'" loading="lazy" style="display:block;width:100%;height:'+h.smal+'px;height:clamp('+Math.min(h.bred,h.smal)+'px,(700px - 100vw)*999,'+Math.max(h.bred,h.smal)+'px);border:0" sandbox="allow-popups allow-popups-to-escape-sandbox" srcdoc="'+esc(side)+'"></iframe>';
+/* Højden skifter ved 700 pixels. På smalle skærme er den aldrig højere end skærmen, når læseren klikker sig frem (h.skaerm) */
+const iframeKode=(t,side,h)=>'<iframe title="'+esc(t||'Geografisk fortælling')+'" width="100%" height="'+h.smal+'" loading="lazy" style="display:block;width:100%;height:'+h.smal+'px;height:calc(clamp(0px,(100vw - 699.5px)*99999,'+h.bred+'px) + clamp(0px,(699.5px - 100vw)*99999,'+(h.skaerm?'min('+h.smal+'px,'+SKÆRM+')':h.smal+'px')+'));border:0" sandbox="allow-popups allow-popups-to-escape-sandbox" srcdoc="'+esc(side)+'"></iframe>';
 
 /* ---------- Kontrol af den færdige kode ---------- */
 function kontrol(kode,P){let ude=new Map,fejl=[],adv=[],doc=new DOMParser().parseFromString(kode,'text/html'),docs=[doc];for(let f of doc.querySelectorAll('iframe[srcdoc]'))docs.push(new DOMParser().parseFromString(f.getAttribute('srcdoc'),'text/html'));
